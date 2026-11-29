@@ -31,9 +31,9 @@ gatewayApi:
 
 mcp:
   enabled: true
-  # ORCHESTRATOR: set to the released version (e.g. "0.1.0") together with the image pin. Empty = the chart's
-  # appVersion; cmd/mcp publishes it as the server card's version (MCP_SERVER_VERSION).
-  serverVersion: ""
+  # The release the k3s images are pinned at (terraform/targets/k3s.images.yaml: ab270b6 = tag v0.1.0);
+  # cmd/mcp publishes it as the server card's version (MCP_SERVER_VERSION). Bump it with every pin.
+  serverVersion: "0.1.0"
   route:
     enabled: true
     path: /api/mcp/iqvo-assets-control
