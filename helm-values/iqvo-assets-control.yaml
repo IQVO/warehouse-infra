@@ -14,8 +14,16 @@
 #     on http://localhost:8000), so the chart's cors KongPlugin grants _platform.yaml's origin.
 #
 # Image tags (api: image.tag, web: web.image.tag) come from Terraform (terraform/targets/k3s.images.yaml).
-# GITHUB_TOKEN is optional and not wired: the importer runs anonymously until a token Secret exists
-# (github.existingSecret).
+# GITHUB_TOKEN: read from Secret iqvo-assets-control-github (key GITHUB_TOKEN), created by hand, never in
+# git (any GitHub token; public repos need no scopes). The reference is optional: without the Secret the
+# importer runs anonymously and a full import exhausts GitHub's 60 calls/hour. Create or rotate it with
+#   kubectl -n warehouse-systems create secret generic iqvo-assets-control-github \
+#     --from-literal=GITHUB_TOKEN="$(gh auth token)" --dry-run=client -o yaml | kubectl apply -f -
+#   kubectl -n warehouse-systems rollout restart deploy/iqvo-assets-control
+
+github:
+  existingSecret: iqvo-assets-control-github
+  existingSecretKey: GITHUB_TOKEN
 
 database:
   existingSecret: iqvo-assets-control-db
