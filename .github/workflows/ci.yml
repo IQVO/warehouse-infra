@@ -31,7 +31,7 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-      - uses: actions/setup-go@v7.1.0
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
           go-version-file: scripts/mcp-probe/go.mod
           cache-dependency-path: scripts/mcp-probe/go.sum
@@ -937,7 +937,8 @@ jobs:
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
         with:
           python-version: "3.12"
-      - run: pip install pyyaml
+      - working-directory: warehouse-infra
+        run: python3 -m pip install --require-hashes -r .github/requirements/pyyaml.txt
       - name: chart selector conformance
         working-directory: warehouse-infra
         run: make chart-selector-check
