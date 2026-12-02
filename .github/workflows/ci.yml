@@ -937,7 +937,8 @@ jobs:
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
         with:
           python-version: "3.12"
-      - run: python3 -m pip install --require-hashes -r .github/requirements/pyyaml.txt
+      - working-directory: warehouse-infra
+        run: python3 -m pip install --require-hashes -r .github/requirements/pyyaml.txt
       - name: chart selector conformance
         working-directory: warehouse-infra
         run: make chart-selector-check
