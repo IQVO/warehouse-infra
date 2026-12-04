@@ -59,3 +59,24 @@ kongPlugins:
 # then prunes the agents one).
 agents:
   colocate: true
+
+# Probe budgets (README "Probe budgets for the WCS controllers"). The api container was liveness-killed
+# 208 times in 10 days to 2026-12-03 while using 7 to 26m CPU: slow to answer /healthz on a starved node.
+# The chart's startupProbe (90 s) stays; values only: liveness and readiness need six misses in a row.
+livenessProbe:
+  httpGet:
+    path: /healthz
+    port: http
+  initialDelaySeconds: 5
+  periodSeconds: 10
+  timeoutSeconds: 5
+  failureThreshold: 6
+
+readinessProbe:
+  httpGet:
+    path: /readyz
+    port: http
+  initialDelaySeconds: 5
+  periodSeconds: 10
+  timeoutSeconds: 5
+  failureThreshold: 6

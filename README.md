@@ -382,6 +382,28 @@ These are Helm values for the ArgoCD release, so they take effect only after a
 Terraform apply of `argocd.tf`; merging the PR changes nothing in a running
 cluster.
 
+**Probe budgets for the WCS controllers** (`helm-values/asrs-control.yaml`,
+`helm-values/amr-fleet-control.yaml`). The same failure as ArgoCD's, on two
+services: in the 8 days to 2026-12-03 `asrs-control` was liveness-killed 268
+times and `amr-fleet-control` 208 times (exit 1). Both mains cancel their root
+context only on SIGTERM, which on this cluster only the kubelet sends, so each
+exit follows a probe kill. The two controllers used 5 to 26m CPU and had no
+throttled period in the hours measured; they were only slow to answer
+`/healthz` while the node's CPU was starved by build load on the same host.
+`asrs-control` also has no `startupProbe` hook in its chart, so a boot slower
+than about 25 s was killed before it could listen. Values only:
+
+| Setting | Value | Effect |
+| --- | --- | --- |
+| `livenessProbe` | `timeoutSeconds: 5`, `failureThreshold: 6`; `asrs-control` also `initialDelaySeconds: 60` | A container must miss six probes in a row (about a minute) before it is killed; `asrs-control` gets a 60 s boot budget in place of a startup probe. |
+| `readinessProbe` | `timeoutSeconds: 5`, `failureThreshold: 6` | A slow answer no longer drops the pod from its Service after 30 s. |
+
+These are application values, so ArgoCD rolls the two Deployments when this
+lands on `develop`. `material-flow-control` hard-codes its probes in its chart
+and keeps the defaults (1 s, 3 failures); it carries a `startupProbe` and
+restarted 16 times in the same 8 days. The harness template's own defaults
+(1 s timeout, 3 failures) are what every other API container still runs with.
+
 ### CPU-request overlay
 
 A k3s node holds 110 pods and a few CPUs. The charts request 50-100m CPU per container
