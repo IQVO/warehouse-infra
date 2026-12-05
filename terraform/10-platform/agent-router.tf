@@ -248,3 +248,36 @@ resource "kubectl_manifest" "agent_router_gateway" {
     }
   })
 }
+
+# CORS on the Agent Router for the one page origin that calls agents from a browser: iqvo-assets-control's Agent
+# console (ADR 0017, app ADR 0014) sends A2A JSON-RPC from http://localhost to http://localhost:8010/api/a2a/<context>.
+# Attached to the Gateway, so it covers every A2A (and MCP) route; the origin is the web gateway's own
+# (local.web_origin, frontends.tf), the same single origin Kong grants. No credentials: the fleet is unauthenticated.
+# The headers are the A2A 1.0 client's (A2A-Version, A2A-Extensions and the legacy X-A2A-Extensions).
+resource "kubectl_manifest" "agent_router_cors" {
+  depends_on = [kubectl_manifest.agent_router_gateway]
+
+  yaml_body = yamlencode({
+    apiVersion = "gateway.envoyproxy.io/v1alpha1"
+    kind       = "SecurityPolicy"
+    metadata = {
+      name      = "agent-router-cors"
+      namespace = var.envoy_gateway_namespace
+    }
+    spec = {
+      targetRefs = [{
+        group = "gateway.networking.k8s.io"
+        kind  = "Gateway"
+        name  = "agent-router"
+      }]
+      cors = {
+        allowOrigins     = [local.web_origin]
+        allowMethods     = ["GET", "POST", "OPTIONS"]
+        allowHeaders     = ["content-type", "a2a-version", "a2a-extensions", "x-a2a-extensions"]
+        exposeHeaders    = ["a2a-version", "a2a-extensions"]
+        allowCredentials = false
+        maxAge           = "10m"
+      }
+    }
+  })
+}
