@@ -1070,9 +1070,9 @@ def build_dashboard(ctx):
         panel(
             0, y, 8, 8,
             "Request rate by route",
-            f"http_server_request_duration_seconds_count, the otelchi RED metric every fleet service emits per ADR-0009. Filtered to service_name=~\"{svc_re}\" so the OLTP, analytics projector/reports and MCP processes all show up on one panel.",
+            f"http_server_request_duration_seconds_count, the otelchi RED metric every fleet service emits per ADR-0009. Filtered to service_name=~\"{svc_re}\" so the OLTP, analytics projector/reports and MCP processes all show up on one panel. Kubelet /healthz probes are excluded (http_route!=\"/healthz\") -- the services already drop /healthz from otelchi spans and the otelchimetric histogram, this filter keeps historical probe series out of the panel too.",
             [target(
-                f'sum by (service_name, http_route) (rate(http_server_request_duration_seconds_count{{service_name=~"{svc_re}"}}[5m]))',
+                f'sum by (service_name, http_route) (rate(http_server_request_duration_seconds_count{{service_name=~"{svc_re}", http_route!="/healthz"}}[5m]))',
                 legend="{{service_name}} {{http_route}}",
             )],
             unit="reqps",
@@ -1096,7 +1096,7 @@ def build_dashboard(ctx):
             "Request duration p95, by process",
             "http.server.request.duration histogram (seconds), the ONLY sanctioned RED-latency source per ADR-0009 -- no service hand-rolls its own HTTP timer.",
             [target(
-                f'histogram_quantile(0.95, sum by (service_name, le) (rate(http_server_request_duration_seconds_bucket{{service_name=~"{svc_re}"}}[5m])))',
+                f'histogram_quantile(0.95, sum by (service_name, le) (rate(http_server_request_duration_seconds_bucket{{service_name=~"{svc_re}", http_route!="/healthz"}}[5m])))',
                 legend="{{service_name}} p95",
             )],
             unit="s",
