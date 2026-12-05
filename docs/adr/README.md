@@ -23,6 +23,7 @@ amends or supersedes an earlier one with its own ADR
 | [0013](0013-agent-router-platform-component.md) | Agent Router (Envoy AI Gateway) is a Terraform-managed platform component | Accepted (2026-11-25). Three `helm_release`s in `10-platform` (Envoy Gateway v1.10.0 + Agent Router v1.3.0), pinned per ADR 0011; coexists with Kong by GatewayClass; Gateways/routes/credentials are per-use-case application config |
 | [0014](0014-a2a-exposed-through-agent-router.md) | A2A traffic is exposed through the Agent Router, not Kong | Accepted (2026-11-26). `eg` GatewayClass + shared `agent-router` Gateway in `10-platform`; the `_platform.yaml` a2a anchor moves the whole fleet's A2A edge; api/reports stay on Kong (MCP moved by ADR 0015); supersedes the 2026-10-13 chart comment for a2a routes |
 | [0015](0015-mcp-exposed-through-agent-router.md) | MCP traffic is exposed through the Agent Router, not Kong | Accepted (2026-11-26). The `_platform.yaml` mcp anchor joins the a2a anchor on the `agent-router` Gateway; Terraform preconditions check the REST/agent split; charts drop the Kong annotation on MCP/A2A routes; amends ADR 0014 decision 4 |
+| [0016](0016-istiod-and-kiali-on.md) | istiod and Kiali are deployed again | Accepted (2026-12-05). `deploy_istio` and `deploy_kiali` default to true; sidecars stay off; Kiali reached at `localhost:20001` via `scripts/k3s-edges.sh`; amends ADR 0011 decision 4(a) |
 
 ## Adding an ADR
 

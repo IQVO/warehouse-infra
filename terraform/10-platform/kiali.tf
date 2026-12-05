@@ -15,7 +15,7 @@
 # auth.strategy = "anonymous": there is no IdP in this cluster (same call
 # this fleet makes everywhere else -- see the MCP servers' static-bearer,
 # no-OAuth decision) and Kiali is only ever reachable from localhost via the
-# NodePort in exposure.tf, never from outside the laptop. LOCAL DEV ONLY.
+# loopback port-forward of scripts/k3s-edges.sh (ADR 0011), never from outside the laptop. LOCAL DEV ONLY.
 # ---------------------------------------------------------------------------
 
 resource "helm_release" "kiali" {
@@ -62,7 +62,7 @@ resource "helm_release" "kiali" {
         enabled = true
         # In-cluster URL Kiali uses server-side to check Grafana's health and
         # build "View in Grafana" links; the browser separately hits Grafana
-        # through its own NodePort (exposure.tf), so this does not need to be
+        # through its own loopback port-forward (scripts/k3s-edges.sh), so this does not need to be
         # localhost-reachable.
         internal_url = "http://${local.observability_dns.grafana}:${local.grafana_port}"
         external_url = "http://localhost:${local.cluster.ports.grafana_host_port}"

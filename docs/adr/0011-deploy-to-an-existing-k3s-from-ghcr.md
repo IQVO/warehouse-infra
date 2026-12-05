@@ -54,7 +54,7 @@ The images already published to ghcr.io by each application's `docker-publish` j
    Two more things learned on the first apply: (a) **no Istio sidecars** (`istio_injection_enabled = false`): on
    a stock node `fs.inotify.max_user_instances` is 128, a host setting we may not raise, and the sidecars die with
    "couldn't initialize inotify: too many open files" at about 50 pods. The mesh has no PeerAuthentication or
-   AuthorizationPolicy, so nothing else changes; Kiali just has no traffic to draw. (b) **Kong Manager is ClusterIP**:
+   AuthorizationPolicy, so nothing else changes; Kiali just has no traffic to draw (ADR 0016 later turned istiod and Kiali back on). (b) **Kong Manager is ClusterIP**:
    the chart makes it a NodePort, which on kind is unreachable from outside Docker but on k3s would be published
    on the LAN.
 5. **Images: one workflow builds, a lock file pins, Terraform pulls.**
