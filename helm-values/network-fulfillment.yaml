@@ -100,177 +100,177 @@ agents:
   colocate: true
 productTranslation:
   mappings:
-    - networkProductId: lst-344aebc6-8145-453b-9992-5ea7f850b389
+    - networkProductId: lst-64a4f7da-3520-4cbc-bfeb-ec18f8d285b6
       sku: ABO-B000B5KPG8
-    - networkProductId: lst-6dea7b22-69e1-471e-ba48-3cc2915635a7
+    - networkProductId: lst-409a8e63-f626-47a3-92d8-5c87b49bbdef
       sku: ABO-B000G0F3CY
-    - networkProductId: lst-27cf5ba5-801a-4325-bf01-a04d2ab417eb
+    - networkProductId: lst-dbb76d66-20b0-4167-a1b5-eb6cc342c0be
       sku: ABO-B000IK09WG
-    - networkProductId: lst-c0441ad7-3975-4aa5-ab9e-fbc1d03a42da
+    - networkProductId: lst-c9672c63-c33b-4abc-902b-c0d6ce946b74
       sku: ABO-B000SLW522
-    - networkProductId: lst-8596de1c-9c86-4795-8746-f2f382fcb270
+    - networkProductId: lst-fb5d9960-0ce5-40d1-a382-6a29f12b9c61
       sku: ABO-B000UGZD9M
-    - networkProductId: lst-47dc3625-bd4b-498e-952b-22225496a6e4
+    - networkProductId: lst-281f1950-3339-4167-95fa-6b105455452d
       sku: ABO-B003M0NT1M
-    - networkProductId: lst-2dc90f49-510d-4957-87df-bbda4cf86e85
+    - networkProductId: lst-824952c3-f108-498d-bcfb-38bc382082c0
       sku: ABO-B003YDYYFM
-    - networkProductId: lst-c4700789-3233-4891-b29f-b347293d8152
+    - networkProductId: lst-1093225b-24f7-4d97-9cd3-173d73f0637e
       sku: ABO-B004HYFOZQ
-    - networkProductId: lst-a21c25a7-d3d4-4843-83b9-35a7372d5aa2
+    - networkProductId: lst-b78121a9-a728-4915-9343-884e4f345118
       sku: ABO-B00D87M8YS
-    - networkProductId: lst-0d7f9ee0-6cf1-4966-b0b7-f2e078db596b
+    - networkProductId: lst-37781198-6ad8-48ca-8dd1-293cc615aef0
       sku: ABO-B00DUGZFA6
-    - networkProductId: lst-e5f9fa48-2b46-416e-a880-1dfa8df73936
+    - networkProductId: lst-91c41612-6ad4-4ca6-b486-37309645cb34
       sku: ABO-B00E1GYAOQ
-    - networkProductId: lst-c6dd82c5-d338-43b6-bad3-cfc2e1cdaa52
+    - networkProductId: lst-015702bc-e0e6-4efc-8110-8d805916efab
       sku: ABO-B00NH13UFQ
-    - networkProductId: lst-6ba668a8-1d39-4a9b-830f-d1b984f89afa
+    - networkProductId: lst-4f457076-b9bc-4279-ae09-55dec146ed44
       sku: ABO-B00UL18HT4
-    - networkProductId: lst-cb30cc92-c75a-49a1-bc1e-538b24bacb1d
+    - networkProductId: lst-eece618b-8d66-46d7-a738-04f531be7d84
       sku: ABO-B014VBGKFW
-    - networkProductId: lst-5a9062e6-290b-472d-bb20-f5e19da08c78
+    - networkProductId: lst-baecb2b7-7fd8-487e-9e4e-ad03d850bdb2
       sku: ABO-B014VBINRA
-    - networkProductId: lst-8a0c69b8-c465-462f-a437-b6b559d8d621
+    - networkProductId: lst-9e001133-b2d2-4a1d-b1b1-01eae6b9de16
       sku: ABO-B017C8O684
-    - networkProductId: lst-14454742-d4b6-444c-8377-bc62d2a9a71d
+    - networkProductId: lst-7ff3c3d8-b8bc-47a4-a954-2adea7f75202
       sku: ABO-B01FN7XAYW
-    - networkProductId: lst-62428157-2b44-4304-ae08-f543a784f708
+    - networkProductId: lst-9056335b-b74d-43be-b87e-4b5d901fc164
       sku: ABO-B0739X3GPT
-    - networkProductId: lst-3a82db39-6d45-4d70-8941-7fb81ef83eef
+    - networkProductId: lst-259cee91-bab7-4ad0-8b00-2f948830387b
       sku: ABO-B073P1YLMJ
-    - networkProductId: lst-9e0307fd-5ecd-4ead-9fca-58f8ad8edafa
+    - networkProductId: lst-343a8405-8885-4c19-973e-a869d4008a18
       sku: ABO-B0744KF1XY
-    - networkProductId: lst-6a6115a1-d073-49f7-8c2c-513d8857bffd
+    - networkProductId: lst-6e1f6e1f-3f4d-4fe1-8c11-bd3aaffa6962
       sku: ABO-B0747KN9FQ
-    - networkProductId: lst-5cabd6db-d5de-40b2-b666-413948e9778e
+    - networkProductId: lst-1d5bdc7e-e493-480f-a7ab-9c1778b9f11d
       sku: ABO-B0753LWVWH
-    - networkProductId: lst-a5f4ca9a-e0d3-4a02-b15e-6ae1bd999f44
+    - networkProductId: lst-8ae9b35c-912b-49a4-bfa0-bb583a59e960
       sku: ABO-B075HWDSV2
-    - networkProductId: lst-2a6af28b-4d38-49a0-8139-af70f922848a
+    - networkProductId: lst-5a71e170-385f-4338-b987-10ef89157abe
       sku: ABO-B079X87CY1
-    - networkProductId: lst-e83199cb-9053-4e17-8f74-fa532881df57
+    - networkProductId: lst-6b447927-acb7-4053-a089-f71b47880611
       sku: ABO-B07B8VJBCL
-    - networkProductId: lst-d520648c-4a5a-4c79-9e4c-5a99fc699f52
+    - networkProductId: lst-1a53bd90-3c65-4f26-bf3c-011684c9b81a
       sku: ABO-B07BH1J713
-    - networkProductId: lst-3348b8d7-de46-47fb-bc7b-bf640d057a2f
+    - networkProductId: lst-406b0ceb-c3a5-4a07-8e18-872cb2606a4a
       sku: ABO-B07BHFTJGM
-    - networkProductId: lst-4b15293c-4770-4488-9c55-02083964ec06
+    - networkProductId: lst-c2fbf6a3-36ee-4980-8768-0b0979b62be4
       sku: ABO-B07FF2PS43
-    - networkProductId: lst-5355bed0-15a9-4215-8ec3-f4194d5d0301
+    - networkProductId: lst-9fbd0582-f865-4f22-b49f-fc7e62dfe071
       sku: ABO-B07FNJXDKT
-    - networkProductId: lst-ed49e82a-af63-48b2-81dc-92160e2327e2
+    - networkProductId: lst-4319f037-416d-47f3-8a76-1fd612727ec3
       sku: ABO-B07G28NF3L
-    - networkProductId: lst-d3303c56-48e2-48de-ba7d-1fdf9e9453fc
+    - networkProductId: lst-d05280a2-b284-41b4-a6f7-d56e5d02b552
       sku: ABO-B07GDQLQQZ
-    - networkProductId: lst-d8752fe6-533c-4421-9997-b5e832d45711
+    - networkProductId: lst-f52b3fd3-8452-4152-b93d-241c69c9b223
       sku: ABO-B07GWVHX45
-    - networkProductId: lst-a41f96df-3191-4a38-9bc3-d28d12d43bf9
+    - networkProductId: lst-6d29173e-d57a-4b16-a39a-7660c99315fe
       sku: ABO-B07J596C1M
-    - networkProductId: lst-f537dfa6-01c4-4645-a531-ed7e402f80e4
+    - networkProductId: lst-9d08b704-c02a-4e23-b82a-0a4cf45c7584
       sku: ABO-B07KSB1MLX
-    - networkProductId: lst-b8ee64e3-b633-49e6-a5b9-66f855713302
+    - networkProductId: lst-3e80e6bf-ee66-423e-8476-789cc02cc86b
       sku: ABO-B07L3X92BS
-    - networkProductId: lst-4f76e429-686c-4515-9c0e-d70d8a317db7
+    - networkProductId: lst-c2327b85-665e-4c4b-aa16-7f7da90dae9d
       sku: ABO-B07PBX6XV3
-    - networkProductId: lst-306de4e4-23e4-4506-9e5e-77adf1a89956
+    - networkProductId: lst-8865872a-1efb-4b08-8e6f-49996f56cb28
       sku: ABO-B07QLKL97P
-    - networkProductId: lst-2b567131-9fb8-45c9-a898-9c02dd2e64cc
+    - networkProductId: lst-96f6e546-8e1c-4372-9c54-ea85b453d315
       sku: ABO-B07RVY85TV
-    - networkProductId: lst-95e9d792-bda3-4334-a4cf-fe2c97bc9d9d
+    - networkProductId: lst-4fb0e280-23b3-424c-8485-efb17b689db3
       sku: ABO-B07SQYV4BT
-    - networkProductId: lst-acb4b157-0c60-4642-9983-66add6954efa
+    - networkProductId: lst-566cfaba-a641-40db-9cc8-f224daf8a3fd
       sku: ABO-B07T2C3QNZ
-    - networkProductId: lst-b1247477-26ac-46b5-9578-99a1e4d2ac9a
+    - networkProductId: lst-a9a6f32f-d75e-4f10-bde3-9e73dfe10a18
       sku: ABO-B07TWFDN96
-    - networkProductId: lst-7a973009-3e5f-437d-82d0-f12b1926ee9a
+    - networkProductId: lst-b301e6ef-010a-4726-90ee-d7363fbe1aa9
       sku: ABO-B07WMJ276V
-    - networkProductId: lst-5f35ac39-c453-4e1a-bafd-02098b2e740b
+    - networkProductId: lst-ba54494c-5bd4-4e5f-9f96-25e18bcd516d
       sku: ABO-B07X5CQ4GQ
-    - networkProductId: lst-e59e154f-b414-4f05-87ac-67902f82b1da
+    - networkProductId: lst-36a883f1-c3c4-4849-ad86-89c99cf73170
       sku: ABO-B07X9SSSGJ
-    - networkProductId: lst-b04c77fa-d36c-481b-97ad-2e133269405d
+    - networkProductId: lst-3e7aea34-e9c7-4ef8-9b16-07ad644b9aad
       sku: ABO-B07XDZ8XBD
-    - networkProductId: lst-0a9172da-f560-447f-ad72-8ce3c47dcb9d
+    - networkProductId: lst-a19c9681-ba9d-41db-9ca0-6532f3c045d4
       sku: ABO-B07ZL1TDV2
-    - networkProductId: lst-2300db00-631c-4a0b-888e-34c44c0363d7
+    - networkProductId: lst-15337a5f-64d9-471e-98b1-5c2c334f9abc
       sku: ABO-B081DDZ21V
-    - networkProductId: lst-aebdc7b9-83fd-4de4-a518-6f76121e30bc
+    - networkProductId: lst-817a4279-6880-447d-9890-9eb2fbb0fe7e
       sku: ABO-B081HN2KC9
-    - networkProductId: lst-0e94c526-4f46-4efc-993f-8805fe83f69a
+    - networkProductId: lst-2c75ed18-bffe-4fab-9e36-618ca2f1a74a
       sku: ABO-B084ZGRDM5
-    - networkProductId: lst-c3508f7c-7662-4dc7-a60e-702f66540b8b
+    - networkProductId: lst-5fed0b4e-5a29-4fa6-b20b-cca0457863d0
       sku: ABO-B085T18FGM
-    - networkProductId: lst-cc0ace98-5989-49d4-a358-b2fba73d4041
+    - networkProductId: lst-1b4b3080-8ecc-4646-a3cf-729ebe2169ed
       sku: ABO-B08823VD1M
-    - networkProductId: lst-9d440eed-ed18-4534-a4e9-3ea493defd57
+    - networkProductId: lst-4e2b17be-9db9-44f4-b216-bef9804ab944
       sku: ABO-B08CKRTTZ8
-    - networkProductId: lst-6ca89839-8483-41d2-b971-d6f510ff4a58
+    - networkProductId: lst-431115d0-a476-4eea-9512-df62464f2ee1
       sku: ABO-B08D6ZBZTB
-    - networkProductId: lst-dab60587-9d1a-4846-88ff-625306440e8d
+    - networkProductId: lst-963da5b2-e062-4372-9884-cbaba06dd1cb
       sku: ABO-B08GKXQ7MS
-    - networkProductId: lst-54ae9995-6501-4fe5-8b56-0add2442ee26
+    - networkProductId: lst-d52ff36d-0901-49b1-973a-6c484a8a5c93
       sku: WANDS-1050
-    - networkProductId: lst-5c6fd538-db9c-480c-ab6b-e2ad6c32eb26
+    - networkProductId: lst-82b7296c-4682-46e3-88b6-669db75fc0c0
       sku: WANDS-12528
-    - networkProductId: lst-063e1c6c-365c-4b28-a0ac-bc2674fc766d
+    - networkProductId: lst-adf268d6-bb8d-466c-ab9f-8420bcb45391
       sku: WANDS-12530
-    - networkProductId: lst-58ec8b36-2b35-450a-bfeb-e63aa2e2a476
+    - networkProductId: lst-3df96c5c-6724-45a0-be4e-a8c54ce53ddf
       sku: WANDS-15779
-    - networkProductId: lst-7574db6f-d63b-40f9-96d4-84109e607986
+    - networkProductId: lst-ed85a7de-bd4b-41b9-9593-8aff66f7b3de
       sku: WANDS-17961
-    - networkProductId: lst-6c5ef322-200c-4128-a8f2-149ddb8dc716
+    - networkProductId: lst-c0d9e388-a043-4f77-9c6c-136c7d05073f
       sku: WANDS-18200
-    - networkProductId: lst-be26d83b-8fb5-49a1-ae5c-21238c61fd24
+    - networkProductId: lst-93cc6846-831c-4817-aa48-e1162af43432
       sku: WANDS-18537
-    - networkProductId: lst-fdd6edd5-b4ef-4f28-b7fd-75b0632bbb63
+    - networkProductId: lst-88000eb2-75c2-467b-a84e-f17188caf89b
       sku: WANDS-19784
-    - networkProductId: lst-8613fa2e-3d5a-4778-be31-bab45f7a6203
+    - networkProductId: lst-9ce0d75c-2226-44a8-8c7e-c138dd2db011
       sku: WANDS-20923
-    - networkProductId: lst-80e0a08c-40bf-43b2-9bcb-f96c6537bebb
+    - networkProductId: lst-f637e385-5946-46dc-a059-8de8168364d1
       sku: WANDS-21484
-    - networkProductId: lst-ffed686e-b391-412a-892e-44426245f159
+    - networkProductId: lst-5df6e4b4-3d01-4a02-a7db-596cf5007a03
       sku: WANDS-21521
-    - networkProductId: lst-31af8077-d049-4e3b-9210-b544007e9009
+    - networkProductId: lst-d7ce5351-01da-4e09-8e67-0b08af154df0
       sku: WANDS-22323
-    - networkProductId: lst-d1f20782-7fa3-4f09-bf2d-d000b667e41c
+    - networkProductId: lst-02c9e1ea-c3e7-43ef-b8e6-d3ca22f05ce7
       sku: WANDS-26614
-    - networkProductId: lst-162503a7-1c9b-43ec-92aa-0dd56d89a26c
+    - networkProductId: lst-c2f7e705-dbeb-41aa-a882-05ddc0480753
       sku: WANDS-26728
-    - networkProductId: lst-0823565a-ad0a-47bd-b785-88f1fd08f737
+    - networkProductId: lst-13ae51b5-8671-4380-91af-7cf4f81e4845
       sku: WANDS-26783
-    - networkProductId: lst-869fea5b-274c-4c5a-a785-d6fda76e1553
+    - networkProductId: lst-267b40e5-6980-4866-a9ad-d60397ceb3f4
       sku: WANDS-27448
-    - networkProductId: lst-fdae97bb-d5b7-4d09-9c72-5a68c57cb686
+    - networkProductId: lst-bddc637c-bb40-4cfe-9d36-501c1221ee0c
       sku: WANDS-27454
-    - networkProductId: lst-a532b8df-ac0f-4b6f-8af5-c7d4963b889b
+    - networkProductId: lst-30a78ee0-3c0b-4bc4-a840-2cf30b8b7c0a
       sku: WANDS-28748
-    - networkProductId: lst-ac796b06-a3f1-40d2-8f9e-f7b7844f0d7b
+    - networkProductId: lst-7691c49f-ef35-40a5-a9b0-7667b4441f73
       sku: WANDS-29166
-    - networkProductId: lst-fefaead5-b5c6-4492-af2e-ea730cc3d885
+    - networkProductId: lst-2ad6b42e-902d-4287-adbf-93a22826c618
       sku: WANDS-3020
-    - networkProductId: lst-2b46914e-0a02-4fbe-96e1-fa7beeb15851
+    - networkProductId: lst-a5882286-6970-4c6f-8371-13e12fbf6d95
       sku: WANDS-30322
-    - networkProductId: lst-4f6331fc-a591-46a0-9461-78657817c3e1
+    - networkProductId: lst-688f85d5-91aa-4d2d-823c-b4e0beafdb9c
       sku: WANDS-30693
-    - networkProductId: lst-ced0848f-aeab-4ce8-9a7f-16cd9d4794d0
+    - networkProductId: lst-402efbcd-66ce-43db-a807-90ad5aaab76f
       sku: WANDS-31810
-    - networkProductId: lst-a3fb7db2-b890-44dd-bfdf-47f3e002e789
+    - networkProductId: lst-085bc04f-feda-4914-b01c-e70e74a8e24f
       sku: WANDS-33343
-    - networkProductId: lst-57115694-e095-483f-93b3-c968fc26e3bb
+    - networkProductId: lst-f6baea6d-4ca6-4340-b4fe-a7d166cc6401
       sku: WANDS-35821
-    - networkProductId: lst-b8f576f7-c7fe-4e08-b162-c78b8cf53d46
+    - networkProductId: lst-b7478576-7ede-45ab-be4e-9997c9ff1286
       sku: WANDS-36444
-    - networkProductId: lst-a10a44df-4a60-48ba-ae4a-93f6b7a15179
+    - networkProductId: lst-8b978f74-09dc-43f1-9afd-6c32b88d2b60
       sku: WANDS-36647
-    - networkProductId: lst-e1f4b67a-349f-4baf-a4c7-3ff62808b4fe
+    - networkProductId: lst-219e916f-88a0-4548-ad08-0cddc256b558
       sku: WANDS-36733
-    - networkProductId: lst-294d7f64-047e-4764-bde3-ecb725675ef9
+    - networkProductId: lst-e3ed6e4d-0d04-4539-bd01-426255875e25
       sku: WANDS-36755
-    - networkProductId: lst-2c30a93e-b9ce-4ae4-b090-1ca74bd73251
+    - networkProductId: lst-100e32fc-f787-4e18-9cd1-f0a67e51a617
       sku: WANDS-39584
-    - networkProductId: lst-928a1f9f-d829-4fea-95c3-1b4d2036b4da
+    - networkProductId: lst-ee899a4f-4cf4-4d01-a265-d88cac3cfb6e
       sku: WANDS-6025
-    - networkProductId: lst-cd9f8b36-f882-4a25-a668-426a173f499b
+    - networkProductId: lst-fa6959e5-4a18-4bb6-959d-b66e348dcf63
       sku: WANDS-6775
 service:
   port: 80
