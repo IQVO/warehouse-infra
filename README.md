@@ -112,6 +112,7 @@ below.
 | `http://localhost:8000`           | `kong-kong-proxy` (`kong`)                 | **Product API** — Kong HTTP proxy, `/api/<context>/*` (REST only) |
 | `http://localhost:8010`           | `envoy-agent-router-*` (`envoy-gateway-system`) | **Agent edge** — Agent Router (Envoy Gateway): MCP at `/api/mcp/<context>`, A2A at `/api/a2a/<context>` |
 | `http://localhost:3000`           | `grafana` (`observability`)                | Grafana (`admin` / `var.grafana_admin_password`, default `admin`) |
+| `http://localhost:3000/explore` (Loki datasource) | `grafana` (`observability`) | **Loki UI** — Loki has no UI of its own; query logs with LogQL in Grafana Explore, or the "Warehouse — Logs overview" dashboard |
 | `http://localhost:16686`          | `jaeger` (`observability`)                 | Jaeger query UI |
 | `http://localhost:9090`           | `prometheus-server` (`observability`)      | Prometheus UI |
 | `http://localhost:20001`          | `kiali` (`istio-system`)                   | Kiali service-mesh UI |
