@@ -3,7 +3,8 @@
 ## Status
 
 Accepted (2026-11-26, decided by the owner). Decision 4 amended by ADR 0015: the MCP routes
-also moved to the Agent Router
+also moved to the Agent Router. The CORS consequence below is amended by ADR 0017: one browser page (the
+iqvo-assets-control Agent console) now calls agents, and the Agent Router grants CORS to the web origin.
 
 ## Context
 

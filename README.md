@@ -110,7 +110,7 @@ below.
 | `http://localhost/catalog/` (`:80`) | `web-gateway` -> `ecosystem` (`warehouse-systems`) | **EventCatalog** — architecture catalog at `/catalog/` (base-prefixed SSG, bytes only) |
 | `http://localhost/assets-control/` (`:80`) | `web-gateway` -> `iqvo-assets-control-frontend` (`warehouse-systems`) | **IQVO Assets Control** — the design-time architecture map's standalone UI (apps.yaml `web_path`, bytes only; its API goes through Kong) |
 | `http://localhost:8000`           | `kong-kong-proxy` (`kong`)                 | **Product API** — Kong HTTP proxy, `/api/<context>/*` (REST only) |
-| `http://localhost:8010`           | `envoy-agent-router-*` (`envoy-gateway-system`) | **Agent edge** — Agent Router (Envoy Gateway): MCP at `/api/mcp/<context>`, A2A at `/api/a2a/<context>` |
+| `http://localhost:8010`           | `envoy-agent-router-*` (`envoy-gateway-system`) | **Agent edge** — Agent Router (Envoy Gateway): MCP at `/api/mcp/<context>`, A2A at `/api/a2a/<context>`; CORS for the web origin, used by the Assets Control Agent console (ADR 0017) |
 | `http://localhost:3000`           | `grafana` (`observability`)                | Grafana (`admin` / `var.grafana_admin_password`, default `admin`) |
 | `http://localhost:3000/explore` (Loki datasource) | `grafana` (`observability`) | **Loki UI** — Loki has no UI of its own; query logs with LogQL in Grafana Explore, or the "Warehouse — Logs overview" dashboard |
 | `http://localhost:16686`          | `jaeger` (`observability`)                 | Jaeger query UI |
@@ -773,6 +773,7 @@ collides head-on with the console shell's own client-side routes —
 | `http://localhost:8000/api/warehouse-ops-agent/*`         | `/api/warehouse-ops-agent` → `/*`    | `warehouse-ops-agent.warehouse-systems.svc.cluster.local`   |
 | `http://localhost:8000/api/iqvo-assets-control/*`         | `/api/iqvo-assets-control` → `/*`    | `iqvo-assets-control.warehouse-systems.svc.cluster.local`   |
 | `http://localhost:8010/api/mcp/iqvo-assets-control` (Agent Router) | `/api/mcp/iqvo-assets-control` → `/mcp` | `iqvo-assets-control-mcp.warehouse-systems.svc.cluster.local:8090` |
+| `http://localhost:8010/api/a2a/iqvo-assets-control/*` (Agent Router) | `/api/a2a/iqvo-assets-control` → `/*` | `iqvo-assets-control-a2a.warehouse-systems.svc.cluster.local:8093` |
 
 Container port 8080 is not an assumption: every `cmd/*/main.go` defaults
 `HTTP_ADDR` to `":8080"` and every Dockerfile `EXPOSE`s 8080.
