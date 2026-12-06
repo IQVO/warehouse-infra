@@ -7,6 +7,11 @@ resources:
   requests:
     cpu: 25m
     memory: 32Mi
+  # The api runs the import worker: a full fleet import (53 systems, ~1300 messages, specs) peaks at ~300-440Mi
+  # (measured 2026-12-06 with the pinned 43a8a8b image in docker: OOMKilled at 256Mi, completed at 384Mi and 1Gi).
+  # The chart's 256Mi default OOM-killed every k3s import (exit 137). Idle it sits at ~8Mi, so the request stays.
+  limits:
+    memory: 512Mi
 mcp:
   resources:
     requests:
