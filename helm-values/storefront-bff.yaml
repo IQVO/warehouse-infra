@@ -53,6 +53,15 @@ kongPlugins:
     enabled: true
   prometheus:
     enabled: true
+  # storefront-bff ADR 0011: the Kong half of the assistant rate limit, for
+  # callers that reach /api/storefront/assistant/{turns,feedback} through Kong
+  # directly (a second HTTPRoute with exact matches plus a rate-limiting
+  # KongPlugin, by client IP). Shopper traffic from storefront-web reaches the
+  # BFF in-cluster and is limited inside the BFF (assistant.ratePerMinute).
+  assistantRateLimit:
+    enabled: true
+    minute: 20
+    hour: 300
 
 # Agent surfaces (storefront-bff ADR 0008 MCP, ADR 0009 A2A; Agentic Standard v2 AS-9):
 # the shopper-shaped commerce edge for outside agents. Both have no database, no Kafka
