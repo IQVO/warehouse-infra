@@ -1,6 +1,6 @@
 # Written by scripts/k3s-pin-images.sh from a publish-images run (ADR 0011).
 # image: tag of ghcr.io/iqvo/warehouse-infra/<app>; frontend: tag of <app>-frontend.
-run: 47646498098
+run: 47646961010
 images:
   amr-fleet-control:
     image: 7459780-arm64
@@ -128,7 +128,7 @@ images:
     frontend: 2a24a25-4de8513-arm64
     image: 2a24a25-arm64
   workforce-management:
-    frontend: 9ee15f3-4de8513-arm64
-    image: 9ee15f3-arm64
+    frontend: 17fbd64-56b7c39-arm64
+    image: 17fbd64-arm64
   yard-management:
     image: 44d605e-arm64
