@@ -1128,8 +1128,18 @@ entry of `apps.yaml` has a dashboard, every rule names its runbook, every contex
 has the four SLO rules on a bucket Kong exports) and
 `make alert-rules-check` (promtool `check rules` plus the unit tests in
 `terraform/alerting/tests/`, including the burn-rate cases in
-`warehouse-slo-burn-rules.test.yml`; uses docker when `promtool` is not
+`warehouse-slo-burn-rules.test.yml` and the agent-operations cases in
+`warehouse-agent-operations-rules.test.yml`; uses docker when `promtool` is not
 installed).
+
+Agent operations alerts (group `warehouse-agent-operations`): the two
+model-backed paths answer 200 even when the model is down, because a
+deterministic responder takes over, so the fallback share is the only signal
+of a dead model path. `StorefrontAssistantFallbackHigh` fires when more than
+half of the shopping-assistant turns over 15 minutes were answered
+deterministically (at least 3 turns); `OpsAgentReasonerFallbackHigh` fires
+when more than half of the ops agent's LLM arbitrations over 30 minutes fell
+back (at least 3). Both link the fleet AI incident runbook.
 Both run in the CI job `observability-as-code`.
 
 ---

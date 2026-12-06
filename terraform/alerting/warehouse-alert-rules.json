@@ -4804,6 +4804,41 @@
           }
         }
       ]
+    },
+    {
+      "name": "warehouse-agent-operations",
+      "rules": [
+        {
+          "alert": "StorefrontAssistantFallbackHigh",
+          "expr": "(sum(increase(storefront_bff_assistant_turns_total{source=\"deterministic\"}[15m])) / sum(increase(storefront_bff_assistant_turns_total[15m])) > 0.5) and sum(increase(storefront_bff_assistant_turns_total[15m])) >= 3",
+          "for": "15m",
+          "labels": {
+            "context": "storefront-bff",
+            "severity": "warning"
+          },
+          "annotations": {
+            "summary": "Storefront BFF: more than 50% of shopping-assistant turns were answered without the model",
+            "description": "{{ $value | humanizePercentage }} of the assistant turns over the last 15 minutes fell back to the deterministic responder. Shoppers still get answers (basic search mode), but the model path is down: check the provider key (a 401 from the Messages API), the breaker and the model timeout. The pod log line 'assistant model unavailable; answered deterministically' carries the reason.",
+            "runbook_url": "https://iqvo.github.io/warehouse-docs/fleet-operations/ai-incident-runbook",
+            "dashboard_url": "http://localhost:3000/d/warehouse-storefront-bff"
+          }
+        },
+        {
+          "alert": "OpsAgentReasonerFallbackHigh",
+          "expr": "(sum(increase(ops_agent_llm_arbitrations_total{source=\"fallback\"}[30m])) / sum(increase(ops_agent_llm_arbitrations_total[30m])) > 0.5) and sum(increase(ops_agent_llm_arbitrations_total[30m])) >= 3",
+          "for": "15m",
+          "labels": {
+            "context": "warehouse-ops-agent",
+            "severity": "warning"
+          },
+          "annotations": {
+            "summary": "Warehouse Ops Agent: more than 50% of reasoner arbitrations fell back",
+            "description": "{{ $value | humanizePercentage }} of the LLM arbitrations over the last 30 minutes returned the deterministic decision because the model plan failed, timed out or was out of vocabulary (LLM_MODE=on). Operators still get the deterministic answer; the model path needs attention.",
+            "runbook_url": "https://iqvo.github.io/warehouse-docs/fleet-operations/ai-incident-runbook",
+            "dashboard_url": "http://localhost:3000/d/warehouse-warehouse-ops-agent"
+          }
+        }
+      ]
     }
   ]
 }

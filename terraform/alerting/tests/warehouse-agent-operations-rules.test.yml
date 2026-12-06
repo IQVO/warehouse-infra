@@ -1,0 +1,78 @@
+# promtool unit tests for the agent-operations alerts (AI product assessment
+# 2026-12-06): the model-backed paths answer 200 even when the model is down,
+# so the fallback share is the only signal.
+#
+#   promtool test rules terraform/alerting/tests/warehouse-agent-operations-rules.test.yml
+#   (make alert-rules-check runs it, through docker when promtool is absent)
+rule_files:
+  - ../warehouse-alert-rules.json
+
+evaluation_interval: 1m
+
+tests:
+  # Every assistant turn falls back (the 2026-12-06 live state: invalid key).
+  - interval: 1m
+    input_series:
+      - series: 'storefront_bff_assistant_turns_total{source="deterministic", outcome="fallback"}'
+        values: '0+1x40'
+      - series: 'ops_agent_llm_arbitrations_total{use_case="flow_balance", mode="on", source="fallback"}'
+        values: '0+1x40'
+      - series: 'ops_agent_llm_arbitrations_total{use_case="flow_balance", mode="on", source="llm"}'
+        values: '0x40'
+    alert_rule_test:
+      - eval_time: 35m
+        alertname: StorefrontAssistantFallbackHigh
+        exp_alerts:
+          - exp_labels:
+              context: storefront-bff
+              severity: warning
+            exp_annotations:
+              summary: "Storefront BFF: more than 50% of shopping-assistant turns were answered without the model"
+              description: "100% of the assistant turns over the last 15 minutes fell back to the deterministic responder. Shoppers still get answers (basic search mode), but the model path is down: check the provider key (a 401 from the Messages API), the breaker and the model timeout. The pod log line 'assistant model unavailable; answered deterministically' carries the reason."
+              runbook_url: https://iqvo.github.io/warehouse-docs/fleet-operations/ai-incident-runbook
+              dashboard_url: http://localhost:3000/d/warehouse-storefront-bff
+      - eval_time: 40m
+        alertname: OpsAgentReasonerFallbackHigh
+        exp_alerts:
+          - exp_labels:
+              context: warehouse-ops-agent
+              severity: warning
+            exp_annotations:
+              summary: "Warehouse Ops Agent: more than 50% of reasoner arbitrations fell back"
+              description: "100% of the LLM arbitrations over the last 30 minutes returned the deterministic decision because the model plan failed, timed out or was out of vocabulary (LLM_MODE=on). Operators still get the deterministic answer; the model path needs attention."
+              runbook_url: https://iqvo.github.io/warehouse-docs/fleet-operations/ai-incident-runbook
+              dashboard_url: http://localhost:3000/d/warehouse-warehouse-ops-agent
+
+  # Healthy: the model answers most turns; a few fallbacks must not fire.
+  - interval: 1m
+    input_series:
+      - series: 'storefront_bff_assistant_turns_total{source="model", outcome="answered"}'
+        values: '0+4x40'
+      - series: 'storefront_bff_assistant_turns_total{source="deterministic", outcome="fallback"}'
+        values: '0+1x40'
+      - series: 'ops_agent_llm_arbitrations_total{use_case="flow_balance", mode="on", source="llm"}'
+        values: '0+4x40'
+      - series: 'ops_agent_llm_arbitrations_total{use_case="flow_balance", mode="on", source="fallback"}'
+        values: '0+1x40'
+    alert_rule_test:
+      - eval_time: 40m
+        alertname: StorefrontAssistantFallbackHigh
+        exp_alerts: []
+      - eval_time: 40m
+        alertname: OpsAgentReasonerFallbackHigh
+        exp_alerts: []
+
+  # Idle cluster: one fallback turn in the window is below the traffic floor.
+  - interval: 1m
+    input_series:
+      - series: 'storefront_bff_assistant_turns_total{source="deterministic", outcome="fallback"}'
+        values: '0 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1'
+      - series: 'ops_agent_llm_arbitrations_total{use_case="daily_brief", mode="on", source="fallback"}'
+        values: '0 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1'
+    alert_rule_test:
+      - eval_time: 30m
+        alertname: StorefrontAssistantFallbackHigh
+        exp_alerts: []
+      - eval_time: 30m
+        alertname: OpsAgentReasonerFallbackHigh
+        exp_alerts: []

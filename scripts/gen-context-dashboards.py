@@ -537,7 +537,15 @@ CONTEXTS = [
         # rows stay empty until the chart attaches a Kong prometheus plugin.
         "service_regex": "storefront-bff.*",
         "loki_app": "storefront-bff",
-        "business_metrics": [],
+        "business_metrics": [
+            (
+                # Source: storefront-bff internal/application/usecases/assistant.go
+                # (instrument `storefront_bff.assistant.turns`, ADR 0010).
+                "storefront_bff_assistant_turns_total",
+                "source",
+                "Shopping-assistant turns by who answered: model (the LLM) or deterministic (the fallback responder). A deterministic share near 100% while the assistant is configured for llm means the model path is down (invalid key, provider outage, breaker open); StorefrontAssistantFallbackHigh fires on it.",
+            ),
+        ],
     },
     {
         "key": "storefront-web",
@@ -1679,7 +1687,68 @@ def build_alert_rules():
         })
         groups.append({"name": f"warehouse-{key}", "rules": rules})
         groups.append({"name": f"warehouse-{key}-slo", "rules": build_slo_rules(ctx)})
+    groups.append({"name": "warehouse-agent-operations", "rules": build_agent_operations_rules()})
     return {"groups": groups}
+
+
+# Agent operations (AI product assessment 2026-12-06): the two model-backed
+# paths answer 200 even when the model is down, because a deterministic
+# responder takes over (storefront-bff ADR 0010, warehouse-ops-agent ADR
+# 0004). The fallback share is therefore the only signal that the model path
+# is dead (an invalid provider key, an outage, an open breaker). Each alert
+# needs a traffic floor so one failed turn on an idle cluster does not fire.
+AI_RUNBOOK_URL = "https://iqvo.github.io/warehouse-docs/fleet-operations/ai-incident-runbook"
+ASSISTANT_FALLBACK_RATIO = 0.5
+ASSISTANT_MIN_TURNS = 3
+REASONER_FALLBACK_RATIO = 0.5
+REASONER_MIN_ARBITRATIONS = 3
+
+
+def build_agent_operations_rules():
+    turns = "storefront_bff_assistant_turns_total"
+    arbs = "ops_agent_llm_arbitrations_total"
+    pct = int(ASSISTANT_FALLBACK_RATIO * 100)
+    return [
+        {
+            "alert": "StorefrontAssistantFallbackHigh",
+            "expr": (
+                f'(sum(increase({turns}{{source="deterministic"}}[15m])) / sum(increase({turns}[15m])) > {ASSISTANT_FALLBACK_RATIO}) '
+                f"and sum(increase({turns}[15m])) >= {ASSISTANT_MIN_TURNS}"
+            ),
+            "for": "15m",
+            "labels": {"context": "storefront-bff", "severity": "warning"},
+            "annotations": {
+                "summary": f"Storefront BFF: more than {pct}% of shopping-assistant turns were answered without the model",
+                "description": (
+                    "{{ $value | humanizePercentage }} of the assistant turns over the last 15 minutes fell back to the "
+                    "deterministic responder. Shoppers still get answers (basic search mode), but the model path is down: "
+                    "check the provider key (a 401 from the Messages API), the breaker and the model timeout. "
+                    "The pod log line 'assistant model unavailable; answered deterministically' carries the reason."
+                ),
+                "runbook_url": AI_RUNBOOK_URL,
+                "dashboard_url": f"{GRAFANA_URL}/d/warehouse-storefront-bff",
+            },
+        },
+        {
+            "alert": "OpsAgentReasonerFallbackHigh",
+            "expr": (
+                f'(sum(increase({arbs}{{source="fallback"}}[30m])) / sum(increase({arbs}[30m])) > {REASONER_FALLBACK_RATIO}) '
+                f"and sum(increase({arbs}[30m])) >= {REASONER_MIN_ARBITRATIONS}"
+            ),
+            "for": "15m",
+            "labels": {"context": "warehouse-ops-agent", "severity": "warning"},
+            "annotations": {
+                "summary": f"Warehouse Ops Agent: more than {int(REASONER_FALLBACK_RATIO * 100)}% of reasoner arbitrations fell back",
+                "description": (
+                    "{{ $value | humanizePercentage }} of the LLM arbitrations over the last 30 minutes returned the "
+                    "deterministic decision because the model plan failed, timed out or was out of vocabulary "
+                    "(LLM_MODE=on). Operators still get the deterministic answer; the model path needs attention."
+                ),
+                "runbook_url": AI_RUNBOOK_URL,
+                "dashboard_url": f"{GRAFANA_URL}/d/warehouse-warehouse-ops-agent",
+            },
+        },
+    ]
 
 
 def write_json(path, obj):
