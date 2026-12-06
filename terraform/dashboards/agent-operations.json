@@ -1,0 +1,391 @@
+{
+  "annotations": {
+    "list": []
+  },
+  "editable": true,
+  "graphTooltip": 1,
+  "title": "Warehouse \u2014 Agent operations (model-backed paths)",
+  "uid": "warehouse-agent-operations",
+  "tags": [
+    "warehouse",
+    "agents",
+    "genai"
+  ],
+  "timezone": "browser",
+  "time": {
+    "from": "now-6h",
+    "to": "now"
+  },
+  "refresh": "30s",
+  "schemaVersion": 39,
+  "panels": [
+    {
+      "type": "row",
+      "title": "Is the model answering?",
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 0
+      },
+      "collapsed": false,
+      "panels": []
+    },
+    {
+      "type": "timeseries",
+      "title": "Assistant turns by source and reason",
+      "description": "storefront-bff shopping-assistant turns per second, by who answered (model or deterministic) and the fallback reason (none, model_failed, timeout, breaker_open, budget_exhausted, deterministic_configured). Every turn answers 200, so this is where a dead model path shows.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 8,
+        "x": 0,
+        "y": 1
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "reqps"
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "sum by (source, reason) (rate(storefront_bff_assistant_turns_total[5m]))",
+          "legendFormat": "{{source}} / {{reason}}"
+        }
+      ]
+    },
+    {
+      "type": "timeseries",
+      "title": "Assistant fallback share",
+      "description": "Share of assistant turns answered deterministically over 15 minutes. StorefrontAssistantFallbackHigh fires above 50% (at least 3 turns).",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 8,
+        "x": 8,
+        "y": 1
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percentunit"
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "sum(increase(storefront_bff_assistant_turns_total{source=\"deterministic\"}[15m])) / sum(increase(storefront_bff_assistant_turns_total[15m]))",
+          "legendFormat": "fallback share"
+        }
+      ]
+    },
+    {
+      "type": "timeseries",
+      "title": "Ops reasoner arbitrations by source and trigger",
+      "description": "warehouse-ops-agent arbitrations per second by winning source (deterministic, llm, fallback) and trigger (request, or the shadow sampler, ADR 0038). OpsAgentReasonerFallbackHigh fires when fallback exceeds 50% over 30 minutes.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 8,
+        "x": 16,
+        "y": 1
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "ops"
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "sum by (source, trigger) (rate(ops_agent_llm_arbitrations_total[5m]))",
+          "legendFormat": "{{source}} / {{trigger}}"
+        }
+      ]
+    },
+    {
+      "type": "row",
+      "title": "Cost",
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 9
+      },
+      "collapsed": false,
+      "panels": []
+    },
+    {
+      "type": "timeseries",
+      "title": "Tokens per minute by service, model and type",
+      "description": "gen_ai.client.token.usage summed per minute: input and output tokens per service and model, from the Messages API usage object of every call.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 10
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "sum by (service_name, gen_ai_request_model, gen_ai_token_type) (rate(gen_ai_client_token_usage_sum[5m])) * 60",
+          "legendFormat": "{{service_name}} {{gen_ai_request_model}} {{gen_ai_token_type}}"
+        }
+      ]
+    },
+    {
+      "type": "stat",
+      "title": "Estimated spend, last 24 h (USD)",
+      "description": "Input tokens x 3 USD and output tokens x 15 USD per million (list price of the default model). An estimate for trend-watching, not a bill.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 6,
+        "x": 12,
+        "y": 10
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "currencyUSD"
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "(sum(increase(gen_ai_client_token_usage_sum{gen_ai_token_type=\"input\"}[24h])) * 3 + sum(increase(gen_ai_client_token_usage_sum{gen_ai_token_type=\"output\"}[24h])) * 15) / 1000000",
+          "legendFormat": "USD"
+        }
+      ]
+    },
+    {
+      "type": "stat",
+      "title": "Assistant daily token budget used",
+      "description": "storefront-bff tokens spent today (UTC) over ASSISTANT_DAILY_TOKEN_BUDGET, per pod. At 100% the assistant answers deterministically (reason budget_exhausted); GenAITokenBudgetNearlySpent fires at 80%.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 6,
+        "x": 18,
+        "y": 10
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percentunit"
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "max by (pod) (storefront_bff_assistant_tokens_spent_today / storefront_bff_assistant_token_budget)",
+          "legendFormat": "{{pod}}"
+        }
+      ]
+    },
+    {
+      "type": "row",
+      "title": "Latency and errors",
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 18
+      },
+      "collapsed": false,
+      "panels": []
+    },
+    {
+      "type": "timeseries",
+      "title": "Model call duration p95 by service",
+      "description": "gen_ai.client.operation.duration p95 per service and model. Compare with the per-call timeouts (assistant turn budget, LLM_TIMEOUT).",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 19
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s"
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "histogram_quantile(0.95, sum by (service_name, gen_ai_request_model, le) (rate(gen_ai_client_operation_duration_seconds_bucket[5m])))",
+          "legendFormat": "{{service_name}} {{gen_ai_request_model}}"
+        }
+      ]
+    },
+    {
+      "type": "timeseries",
+      "title": "Failed model calls by error type",
+      "description": "Model calls that failed per second, by error.type (timeout, http_4xx, http_5xx, breaker_open, transport). A steady http_4xx is usually a rejected key: see the AI incident runbook.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 19
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "ops"
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "sum by (service_name, error_type) (rate(gen_ai_client_operation_duration_seconds_count{error_type!=\"\"}[5m]))",
+          "legendFormat": "{{service_name}} {{error_type}}"
+        }
+      ]
+    },
+    {
+      "type": "row",
+      "title": "Quality signals",
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 27
+      },
+      "collapsed": false,
+      "panels": []
+    },
+    {
+      "type": "timeseries",
+      "title": "Reasoner agreement with the deterministic policy",
+      "description": "Share of valid model plans that agreed with the deterministic decision over 1 hour, by trigger. This is the shadow-mode rollout gate (warehouse-ops-agent ADR 0004, AS-8).",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 28
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percentunit"
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "sum by (trigger) (increase(ops_agent_llm_agreement_total{agree=\"true\"}[1h])) / sum by (trigger) (increase(ops_agent_llm_agreement_total[1h]))",
+          "legendFormat": "{{trigger}}"
+        }
+      ]
+    },
+    {
+      "type": "timeseries",
+      "title": "Shopper feedback by rating and reason",
+      "description": "storefront-bff thumbs up/down per hour, by reason (storefront-bff ADR 0011). Each rating joins its turn in Loki by turn_id.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 28
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "sum by (rating, reason) (increase(storefront_bff_assistant_feedback_total[1h]))",
+          "legendFormat": "{{rating}} {{reason}}"
+        }
+      ]
+    }
+  ]
+}

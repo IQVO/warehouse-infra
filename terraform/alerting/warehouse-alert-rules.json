@@ -4837,6 +4837,21 @@
             "runbook_url": "https://iqvo.github.io/warehouse-docs/fleet-operations/ai-incident-runbook",
             "dashboard_url": "http://localhost:3000/d/warehouse-warehouse-ops-agent"
           }
+        },
+        {
+          "alert": "GenAITokenBudgetNearlySpent",
+          "expr": "max by (pod) (storefront_bff_assistant_tokens_spent_today / storefront_bff_assistant_token_budget) >= 0.8",
+          "for": "5m",
+          "labels": {
+            "context": "storefront-bff",
+            "severity": "warning"
+          },
+          "annotations": {
+            "summary": "Storefront BFF: the assistant has spent 80% of its daily token budget",
+            "description": "{{ $labels.pod }} has used {{ $value | humanizePercentage }} of ASSISTANT_DAILY_TOKEN_BUDGET today (UTC). Past 100% the assistant answers deterministically (reason budget_exhausted) until midnight UTC. Check turns per client and tokens per turn before raising the budget.",
+            "runbook_url": "https://iqvo.github.io/warehouse-docs/fleet-operations/ai-incident-runbook",
+            "dashboard_url": "http://localhost:3000/d/warehouse-agent-operations"
+          }
         }
       ]
     }
