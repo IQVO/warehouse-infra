@@ -174,10 +174,51 @@ class GeneratedDashboardsTest(unittest.TestCase):
 
 
 
+AGENT_OPERATIONS_GROUP = "warehouse-agent-operations"
+
+
+class AgentOperationsRulesTest(unittest.TestCase):
+    """The model-backed paths answer 200 when the model is down (deterministic
+    fallback), so the fallback share is the only signal of a dead model path."""
+
+    def group(self):
+        groups = {g["name"]: g["rules"] for g in committed_alert_rules()["groups"]}
+        self.assertIn(AGENT_OPERATIONS_GROUP, groups)
+        return {r["alert"]: r for r in groups[AGENT_OPERATIONS_GROUP]}
+
+    def test_the_group_holds_exactly_the_two_fallback_alerts(self):
+        self.assertEqual(sorted(self.group()), ["OpsAgentReasonerFallbackHigh", "StorefrontAssistantFallbackHigh"])
+
+    def test_each_alert_reads_its_fallback_series_with_a_traffic_floor(self):
+        rules = self.group()
+        cases = {
+            "StorefrontAssistantFallbackHigh": ("storefront-bff", 'storefront_bff_assistant_turns_total{source="deterministic"}[15m]', "[15m])) >= 3"),
+            "OpsAgentReasonerFallbackHigh": ("warehouse-ops-agent", 'ops_agent_llm_arbitrations_total{source="fallback"}[30m]', "[30m])) >= 3"),
+        }
+        for name, (context, numerator, floor) in cases.items():
+            rule = rules[name]
+            self.assertEqual(rule["labels"], {"context": context, "severity": "warning"}, name)
+            self.assertEqual(rule["for"], "15m", name)
+            self.assertIn(numerator, rule["expr"], name)
+            self.assertIn("> 0.5)", rule["expr"], name)
+            self.assertTrue(rule["expr"].endswith(floor), name)
+
+    def test_each_alert_links_the_ai_runbook_and_its_contexts_dashboard(self):
+        for name, rule in self.group().items():
+            self.assertEqual(rule["annotations"]["runbook_url"], GEN.AI_RUNBOOK_URL, name)
+            self.assertEqual(rule["annotations"]["dashboard_url"], f"{GEN.GRAFANA_URL}/d/warehouse-{rule['labels']['context']}", name)
+            self.assertTrue(rule["annotations"]["summary"], name)
+            self.assertTrue(rule["annotations"]["description"], name)
+
+
 class AlertRulesTest(unittest.TestCase):
     def rules_by_context(self):
+        # Per-context rules only: the agent-operations group (AgentOperationsRulesTest)
+        # links the fleet AI runbook, not a context runbook.
         out = {}
         for group in committed_alert_rules()["groups"]:
+            if group["name"] == AGENT_OPERATIONS_GROUP:
+                continue
             for rule in group["rules"]:
                 out.setdefault(rule["labels"]["context"], []).append(rule)
         return out
