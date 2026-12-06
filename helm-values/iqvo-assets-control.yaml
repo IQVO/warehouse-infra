@@ -45,9 +45,9 @@ gatewayApi:
 
 mcp:
   enabled: true
-  # The release the k3s images are pinned at (terraform/targets/k3s.images.yaml: 836d64d = tag v0.1.8);
+  # The release the k3s images are pinned at (terraform/targets/k3s.images.yaml: 43a8a8b = tag v0.1.10);
   # cmd/mcp publishes it as the server card's version (MCP_SERVER_VERSION). Bump it with every pin.
-  serverVersion: "0.1.8"
+  serverVersion: "0.1.10"
   route:
     enabled: true
     path: /api/mcp/iqvo-assets-control
@@ -56,7 +56,7 @@ a2a:
   enabled: true
   # The Agent Card's version (SERVICE_VERSION): the release the k3s images are pinned at, like mcp.serverVersion.
   # Bump it with every pin.
-  serverVersion: "0.1.8"
+  serverVersion: "0.1.10"
   route:
     enabled: true
     path: /api/a2a/iqvo-assets-control
