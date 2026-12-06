@@ -186,8 +186,20 @@ class AgentOperationsRulesTest(unittest.TestCase):
         self.assertIn(AGENT_OPERATIONS_GROUP, groups)
         return {r["alert"]: r for r in groups[AGENT_OPERATIONS_GROUP]}
 
-    def test_the_group_holds_exactly_the_two_fallback_alerts(self):
-        self.assertEqual(sorted(self.group()), ["OpsAgentReasonerFallbackHigh", "StorefrontAssistantFallbackHigh"])
+    def test_the_group_holds_the_two_fallback_alerts_and_the_token_budget_alert(self):
+        self.assertEqual(
+            sorted(self.group()),
+            ["GenAITokenBudgetNearlySpent", "OpsAgentReasonerFallbackHigh", "StorefrontAssistantFallbackHigh"],
+        )
+
+    def test_token_budget_alert_reads_the_bff_gauges_at_eighty_percent(self):
+        rule = self.group()["GenAITokenBudgetNearlySpent"]
+        self.assertEqual(
+            rule["expr"],
+            "max by (pod) (storefront_bff_assistant_tokens_spent_today / storefront_bff_assistant_token_budget) >= 0.8",
+        )
+        self.assertEqual(rule["labels"], {"context": "storefront-bff", "severity": "warning"})
+        self.assertEqual(rule["annotations"]["dashboard_url"], f"{GEN.GRAFANA_URL}/d/warehouse-agent-operations")
 
     def test_each_alert_reads_its_fallback_series_with_a_traffic_floor(self):
         rules = self.group()
@@ -206,9 +218,27 @@ class AgentOperationsRulesTest(unittest.TestCase):
     def test_each_alert_links_the_ai_runbook_and_its_contexts_dashboard(self):
         for name, rule in self.group().items():
             self.assertEqual(rule["annotations"]["runbook_url"], GEN.AI_RUNBOOK_URL, name)
-            self.assertEqual(rule["annotations"]["dashboard_url"], f"{GEN.GRAFANA_URL}/d/warehouse-{rule['labels']['context']}", name)
             self.assertTrue(rule["annotations"]["summary"], name)
             self.assertTrue(rule["annotations"]["description"], name)
+            if name == "GenAITokenBudgetNearlySpent":
+                continue
+            self.assertEqual(rule["annotations"]["dashboard_url"], f"{GEN.GRAFANA_URL}/d/warehouse-{rule['labels']['context']}", name)
+
+    def test_agent_operations_dashboard_covers_every_signal(self):
+        with open(os.path.join(GEN.REPO_ROOT, "terraform", "dashboards", "agent-operations.json")) as f:
+            dash = json.load(f)
+        self.assertEqual(dash["uid"], "warehouse-agent-operations")
+        exprs = " ".join(t["expr"] for p in dash["panels"] for t in p.get("targets", []))
+        for series in (
+            "storefront_bff_assistant_turns_total",
+            "ops_agent_llm_arbitrations_total",
+            "ops_agent_llm_agreement_total",
+            "gen_ai_client_token_usage_sum",
+            "gen_ai_client_operation_duration_seconds_bucket",
+            "storefront_bff_assistant_tokens_spent_today",
+            "storefront_bff_assistant_feedback_total",
+        ):
+            self.assertIn(series, exprs, series)
 
 
 class AlertRulesTest(unittest.TestCase):
