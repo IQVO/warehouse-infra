@@ -26,6 +26,7 @@ amends or supersedes an earlier one with its own ADR
 | [0016](0016-istiod-and-kiali-on.md) | istiod and Kiali are deployed again | Accepted (2026-12-05). `deploy_istio` and `deploy_kiali` default to true; sidecars stay off; Kiali reached at `localhost:20001` via `scripts/k3s-edges.sh`; amends ADR 0011 decision 4(a) |
 | [0017](0017-agent-router-cors-for-the-web-origin.md) | The Agent Router grants CORS to the web origin | Accepted (2026-12-05). One SecurityPolicy on the `agent-router` Gateway for `local.web_origin`, for iqvo-assets-control's Agent console (app ADR 0014); amends ADR 0014 |
 | [0018](0018-deploy-version-rule-scope.md) | The deploy-a-released-version rule covers the artifacts, not the Terraform source | Accepted (2026-12-06). Closes #322. Images, Helm charts and providers must exist upstream; `tf.sh apply` records the source commit in a `provenance:` line. |
+| [0019](0019-edge-exposure-by-authority.md) | The Agent Router exposes of each MCP server only the tools that need no confirmation | Proposed (2026-12-06). One `MCPRoute` per context with a `toolSelector.include` generated from the catalogue's `agent-edge-policy.json`, a `GatewayConfig` so the processor is deployed alongside the Gateway, a real MCP session seed; pilot on yard-management, proven by the conformance probe. |
 
 ## Adding an ADR
 
