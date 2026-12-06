@@ -104,6 +104,16 @@ run_in() {
     python3 "${repo}/scripts/check-pinned-images.py" "${tf_dir}/targets/${target_name}.images.yaml" || exit 1
     images_checked=1
   fi
+  # ADR 0018: the deploy rule covers the artifacts (checked above and by terraform plan); the Terraform source
+  # commit is recorded, not gated. One line per run so the log says what was applied.
+  if [[ "${cmd}" == apply && -z "${provenance_printed:-}" ]]; then
+    local prov_sha prov_tag prov_dirty=""
+    prov_sha="$(git -C "${repo}" rev-parse --short HEAD 2>/dev/null || echo unknown)"
+    prov_tag="$(git -C "${repo}" describe --tags --exact-match 2>/dev/null || true)"
+    [[ -n "$(git -C "${repo}" status --porcelain --untracked-files=no 2>/dev/null)" ]] && prov_dirty=" +dirty"
+    echo "provenance: warehouse-infra ${prov_sha}${prov_dirty} ${prov_tag:-(untagged: the Terraform source is not a release artifact, ADR 0018)}" >&2
+    provenance_printed=1
+  fi
   case "${cmd}" in
     plan | apply | destroy | refresh | import)
       extra+=(-lock-timeout=300s)
