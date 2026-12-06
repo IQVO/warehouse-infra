@@ -161,4 +161,23 @@ http {
     }
   }
 %{ endif ~}
+%{ if b2b_enabled ~}
+  # ---- the business-buyer storefront (b2b-storefront-web, SSR) ----
+  # Same shape as the shopper storefront above: its own host, one Service,
+  # frontend bytes only. The SSR server reaches b2b-storefront-bff pod-to-pod.
+  server {
+    listen ${listen_port};
+    server_name ${b2b_host};
+
+    location / {
+      set $upstream_b2b ${b2b_service_host};
+      proxy_pass http://$upstream_b2b:${b2b_service_port};
+      proxy_http_version 1.1;
+      proxy_set_header Host              $host;
+      proxy_set_header X-Real-IP         $remote_addr;
+      proxy_set_header X-Forwarded-For   $proxy_add_x_forwarded_for;
+      proxy_set_header X-Forwarded-Proto $scheme;
+    }
+  }
+%{ endif ~}
 }
