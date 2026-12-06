@@ -53,3 +53,21 @@ kongPlugins:
     enabled: true
   prometheus:
     enabled: true
+
+# Agent surfaces (storefront-bff ADR 0008 MCP, ADR 0009 A2A; Agentic Standard v2 AS-9):
+# the shopper-shaped commerce edge for outside agents. Both have no database, no Kafka
+# and no cookie; prepare_checkout only hands off with a continue_url on the storefront
+# host, never completes a purchase. Unauthenticated by the fleet decision. Exposed on the
+# Agent Router (parentRefs from _platform.yaml), like every other context's surfaces.
+mcp:
+  enabled: true
+  storefrontWebUrl: "http://storefront.localhost"
+  route:
+    enabled: true
+    path: /api/mcp/storefront-bff
+a2a:
+  enabled: true
+  storefrontWebUrl: "http://storefront.localhost"
+  route:
+    enabled: true
+    path: /api/a2a/storefront-bff
