@@ -53,6 +53,8 @@ CHARTS := \
 	../payment-provider-simulator/charts/payment-provider-simulator \
 	../storefront-bff/charts/storefront-bff \
 	../storefront-web/charts/storefront-web \
+	../b2b-storefront-bff/charts/b2b-storefront-bff \
+	../b2b-storefront-web/charts/b2b-storefront-web \
 	../asrs-control/charts/asrs-control \
 	../amr-fleet-control/charts/amr-fleet-control \
 	../material-flow-control/charts/material-flow-control \

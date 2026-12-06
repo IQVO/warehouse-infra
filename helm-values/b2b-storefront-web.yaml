@@ -1,0 +1,24 @@
+# b2b-storefront-web -- the business-buyer React 19 SSR app (React Router 7, Node,
+# PORT 3000). NO database, NO Kafka; its only backend is b2b-storefront-bff,
+# reached server-side at BFF_URL (the in-server /api/b2b-storefront proxy
+# forwards there). The web gateway serves it on the b2b host.
+# image tag from Terraform; CPU from kind-resources/.
+
+config:
+  # server-side origin of the BFF; MANDATORY (the chart refuses to render
+  # without it). Never in the client bundle.
+  bffUrl: "http://b2b-storefront-bff.warehouse-systems.svc.cluster.local:80"
+image:
+  pullPolicy: IfNotPresent
+  repository: warehouse/b2b-storefront-web
+
+service:
+  port: 80
+  targetPort: 3000
+  type: ClusterIP
+
+# The exposure policy (scripts/exposure_properties.py) only lets the web
+# gateway proxy to Services whose name says they serve frontend bytes; the
+# fleet convention is <name>-frontend. The SSR server IS the storefront's
+# frontend, so its Service takes the same shape.
+fullnameOverride: b2b-storefront-web-frontend

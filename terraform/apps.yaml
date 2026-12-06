@@ -404,6 +404,23 @@ applications:
     # Node SSR app (COPY . . in its Dockerfile): hash the sources the image
     # actually runs, not the module's Go defaults.
 
+  # b2b-storefront-bff: backend-for-frontend of the business-buyer storefront,
+  # the second client of the ecosystem (api only; no database, no Kafka; REST
+  # calls into the same six services as storefront-bff). Adds POST
+  # /quick-orders and POST /bulk-quotes. Kong route /api/b2b-storefront.
+  b2b-storefront-bff:
+    kind: service
+    repo_owner: IQVO
+
+  # b2b-storefront-web: the business-buyer React SSR app (Node, no database, no
+  # Kafka; its only backend is b2b-storefront-bff). Served by the web gateway
+  # on the b2b host.
+  b2b-storefront-web:
+    kind: service
+    repo_owner: IQVO
+    # Node SSR app (COPY . . in its Dockerfile): hash the sources the image
+    # actually runs, not the module's Go defaults.
+
   task-interleaving:
     kind: service
     repo_owner: IQVO

@@ -558,6 +558,25 @@ CONTEXTS = [
         "business_metrics": [],
     },
     {
+        "key": "b2b-storefront-bff",
+        "title": "B2B Storefront BFF",
+        "uid": "warehouse-b2b-storefront-bff",
+        # Second client of the ecosystem (business buyers); same observability standard as
+        # storefront-bff. No business counter yet: quick orders and bulk quotes are visible in the RED rows.
+        "service_regex": "b2b-storefront-bff.*",
+        "loki_app": "b2b-storefront-bff",
+        "business_metrics": [],
+    },
+    {
+        "key": "b2b-storefront-web",
+        "title": "B2B Storefront Web",
+        "uid": "warehouse-b2b-storefront-web",
+        # Second client of the ecosystem (business buyers); the SSR app of b2b-storefront-bff.
+        "service_regex": "b2b-storefront-web.*",
+        "loki_app": "b2b-storefront-web",
+        "business_metrics": [],
+    },
+    {
         "key": "delivery-promise",
         "title": "Delivery Promise",
         "uid": "warehouse-delivery-promise",
