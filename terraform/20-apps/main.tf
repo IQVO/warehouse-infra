@@ -33,6 +33,13 @@ locals {
       anthropic = { ANTHROPIC_API_KEY = var.anthropic_api_key }
     }
 
+    # storefront-bff's conversational shopping assistant (its ADR 0010): the same
+    # Anthropic key, shipped as the storefront-bff-anthropic Secret the chart's
+    # assistant.llm.existingSecret names (helm-values/storefront-bff.yaml).
+    "storefront-bff" = {
+      anthropic = { ANTHROPIC_API_KEY = var.anthropic_api_key }
+    }
+
     # shipping-and-tracking's always-on encryption material: the ship-to
     # snapshot key (base64 of exactly 32 bytes, hence random_id) and the
     # stop-key HMAC secret. Generated, never from Git or a variable, so no

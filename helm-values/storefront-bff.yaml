@@ -16,6 +16,17 @@ config:
   # plain http behind the kind web gateway: the cart/session cookie is not
   # Secure in the local cluster.
   cookieSecure: "false"
+
+# Conversational shopping assistant (storefront-bff ADR 0010): POST
+# /api/storefront/assistant/turns. llm = the model-backed reasoner, offered only
+# the L1/L2 shopper tools plus propose_cart_line; any model failure falls back to
+# the deterministic responder. The key is never a value: existingSecret is the
+# storefront-bff-anthropic Secret Terraform creates (20-apps application_secrets).
+assistant:
+  mode: "llm"
+  maxToolCalls: "8"
+  llm:
+    existingSecret: storefront-bff-anthropic
 gatewayApi:
   enabled: true
   hosts:
