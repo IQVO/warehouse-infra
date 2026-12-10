@@ -110,6 +110,23 @@ extraEnv:
     value: kafka
   - name: TASK_INTERLEAVING_CONSUMER_GROUP
     value: fulfillment-execution-interleaving
+  # Relationship 1 to the WCS (fulfillment-execution ADR 0067, plan 05b): the
+  # transport requests to material-flow-control and the consumer of its facts.
+  # OFF: nothing is called, no consumer and no dispatcher start, tasks behave as
+  # before. The flip to `http` is a merge of this value (goes live on merge via
+  # ArgoCD, user-gated, only after the release carrying the edge is pinned and
+  # applied); the rollback is the same line back to `off`
+  # (docs/rollback-switches.md R11). The chart has dedicated values for these
+  # (config.materialFlowControl*), but extraEnv wins and the chart then renders
+  # no second entry, so they are set only here. The pick
+  # station is the goods-to-person station both sides know: ST1 of
+  # material-flow-control's default layout (the cluster runs it).
+  - name: MATERIAL_FLOW_CONTROL_MODE
+    value: "off"
+  - name: MATERIAL_FLOW_CONTROL_BASE_URL
+    value: http://material-flow-control.warehouse-systems.svc.cluster.local
+  - name: MATERIAL_FLOW_CONTROL_PICK_STATION
+    value: ST1
 frontend:
   enabled: true
   image:
