@@ -77,7 +77,7 @@ or synthetic.
   │   │  application, created by a Job: see "Databases")               │   │
   │   └───────────────────────────────────────────────────────────────┘   │
   │                                                                       │
-  │   ns: istio-system   Istio CRDs only (istiod, Kiali off: no sidecars) │
+  │   ns: istio-system   istiod + Kiali (no sidecars, ADR 0016)        │
   │   ns: argocd         lean ArgoCD (no Dex, notifications, ApplicationSet) │
   └───────────────────────────────────────────────────────────────────────┘
 ```
@@ -110,8 +110,9 @@ below.
 | `http://localhost/catalog/` (`:80`) | `web-gateway` -> `ecosystem` (`warehouse-systems`) | **EventCatalog** — architecture catalog at `/catalog/` (base-prefixed SSG, bytes only) |
 | `http://localhost/assets-control/` (`:80`) | `web-gateway` -> `iqvo-assets-control-frontend` (`warehouse-systems`) | **IQVO Assets Control** — the design-time architecture map's standalone UI (apps.yaml `web_path`, bytes only; its API goes through Kong) |
 | `http://localhost:8000`           | `kong-kong-proxy` (`kong`)                 | **Product API** — Kong HTTP proxy, `/api/<context>/*` (REST only) |
-| `http://localhost:8010`           | `envoy-agent-router-*` (`envoy-gateway-system`) | **Agent edge** — Agent Router (Envoy Gateway): MCP at `/api/mcp/<context>`, A2A at `/api/a2a/<context>` |
+| `http://localhost:8010`           | `envoy-agent-router-*` (`envoy-gateway-system`) | **Agent edge** — Agent Router (Envoy Gateway): MCP at `/api/mcp/<context>`, A2A at `/api/a2a/<context>`; CORS for the web origin, used by the Assets Control Agent console (ADR 0017) |
 | `http://localhost:3000`           | `grafana` (`observability`)                | Grafana (`admin` / `var.grafana_admin_password`, default `admin`) |
+| `http://localhost:3000/explore` (Loki datasource) | `grafana` (`observability`) | **Loki UI** — Loki has no UI of its own; query logs with LogQL in Grafana Explore, or the "Warehouse — Logs overview" dashboard |
 | `http://localhost:16686`          | `jaeger` (`observability`)                 | Jaeger query UI |
 | `http://localhost:9090`           | `prometheus-server` (`observability`)      | Prometheus UI |
 | `http://localhost:20001`          | `kiali` (`istio-system`)                   | Kiali service-mesh UI |
@@ -772,6 +773,7 @@ collides head-on with the console shell's own client-side routes —
 | `http://localhost:8000/api/warehouse-ops-agent/*`         | `/api/warehouse-ops-agent` → `/*`    | `warehouse-ops-agent.warehouse-systems.svc.cluster.local`   |
 | `http://localhost:8000/api/iqvo-assets-control/*`         | `/api/iqvo-assets-control` → `/*`    | `iqvo-assets-control.warehouse-systems.svc.cluster.local`   |
 | `http://localhost:8010/api/mcp/iqvo-assets-control` (Agent Router) | `/api/mcp/iqvo-assets-control` → `/mcp` | `iqvo-assets-control-mcp.warehouse-systems.svc.cluster.local:8090` |
+| `http://localhost:8010/api/a2a/iqvo-assets-control/*` (Agent Router) | `/api/a2a/iqvo-assets-control` → `/*` | `iqvo-assets-control-a2a.warehouse-systems.svc.cluster.local:8093` |
 
 Container port 8080 is not an assumption: every `cmd/*/main.go` defaults
 `HTTP_ADDR` to `":8080"` and every Dockerfile `EXPOSE`s 8080.
@@ -1126,8 +1128,18 @@ entry of `apps.yaml` has a dashboard, every rule names its runbook, every contex
 has the four SLO rules on a bucket Kong exports) and
 `make alert-rules-check` (promtool `check rules` plus the unit tests in
 `terraform/alerting/tests/`, including the burn-rate cases in
-`warehouse-slo-burn-rules.test.yml`; uses docker when `promtool` is not
+`warehouse-slo-burn-rules.test.yml` and the agent-operations cases in
+`warehouse-agent-operations-rules.test.yml`; uses docker when `promtool` is not
 installed).
+
+Agent operations alerts (group `warehouse-agent-operations`): the two
+model-backed paths answer 200 even when the model is down, because a
+deterministic responder takes over, so the fallback share is the only signal
+of a dead model path. `StorefrontAssistantFallbackHigh` fires when more than
+half of the shopping-assistant turns over 15 minutes were answered
+deterministically (at least 3 turns); `OpsAgentReasonerFallbackHigh` fires
+when more than half of the ops agent's LLM arbitrations over 30 minutes fell
+back (at least 3). Both link the fleet AI incident runbook.
 Both run in the CI job `observability-as-code`.
 
 ---
@@ -1303,9 +1315,9 @@ resources, so Terraform detects and repairs drift
 ([ADR 0006](docs/adr/0006-declarative-gateway-api.md)); the CRDs themselves are k3s's own
 (ADR 0011).
 
-**Istio sidecars are off.** Only the Istio CRDs (`istio-base`) are installed; `istiod` and Kiali are off
-(`deploy_istio = false`, `deploy_kiali = false`) because with no sidecars they serve nothing and each
-holds a pod slot. Set both to `true` to bring the control plane back. The applications namespace is
+**Istio sidecars are off, istiod and Kiali are on** (ADR 0016: `deploy_istio = true`, `deploy_kiali = true`;
+set either to `false` to drop them and free two pod slots). Kiali has no mesh traffic to draw until
+sidecars come back. The applications namespace is
 `istio-injection=disabled`: a stock k3s node's inotify limit (128 instances, a host setting we may
 not change) is exhausted by the sidecars around 50 pods, and they also take ~100 containers from a
 node capped at 110 pods (ADR 0011). Sidecar mode rather than ambient stays the intended shape if

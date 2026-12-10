@@ -67,6 +67,11 @@ locals {
   storefront_registered   = contains(keys(local.registry), "storefront-web")
   storefront_service_host = "storefront-web-frontend.${var.apps_namespace}.svc.cluster.local"
 
+  # The business-buyer storefront (b2b-storefront-web, the second client of the
+  # ecosystem) is served the same way, on its own host (b2b.localhost).
+  b2b_registered   = contains(keys(local.registry), "b2b-storefront-web")
+  b2b_service_host = "b2b-storefront-web-frontend.${var.apps_namespace}.svc.cluster.local"
+
   ecosystem_release_name = "ecosystem"
   ecosystem_service_host = "${local.ecosystem_release_name}.${var.apps_namespace}.svc.cluster.local"
 
@@ -117,6 +122,10 @@ locals {
     storefront_host         = "storefront.localhost"
     storefront_service_host = local.storefront_service_host
     storefront_service_port = 80
+    b2b_enabled             = local.b2b_registered
+    b2b_host                = "b2b.localhost"
+    b2b_service_host        = local.b2b_service_host
+    b2b_service_port        = 80
     sites = [
       for name, site in local.web_sites : {
         name         = name

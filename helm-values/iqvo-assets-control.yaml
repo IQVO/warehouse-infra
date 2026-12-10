@@ -2,17 +2,22 @@
 # domain-driven design study, not associated with any company). It reads the fleet's contracts from GitHub
 # (IQVO/ecosystem, each repo's system/ bundle and contracts/pinned.json), never the running cluster.
 #
-# Three components from its chart (charts/iqvo-assets-control):
+# Four components from its chart (charts/iqvo-assets-control):
 #   - api: REST :8080 + the import worker (claims queued imports with FOR UPDATE SKIP LOCKED), migrations at
 #     boot. Real Postgres only (the chart refuses a render without a database); no Kafka at all (plan D2).
 #     Kong route /api/iqvo-assets-control (gatewayApi), with the chart's KongPlugins.
 #   - mcp: the MCP server (cmd/mcp: reads at L1 plus one L3 write, request_snapshot_refresh, which queues an
 #     import on the same database; app ADR 0007) on the Agent Router (ADR 0015):
 #     /api/mcp/iqvo-assets-control -> /mcp. The parentRefs come from _platform.yaml.
+#   - a2a: the read-only A2A agent (cmd/a2a, two L1 skills: find_capability, assess_change_impact; app ADR
+#     0010) on the Agent Router (ADR 0014): /api/a2a/iqvo-assets-control -> /. Its card advertises the in-cluster
+#     Service, like every fleet agent.
 #   - web: the standalone UI (web/, nginx-unprivileged), Service iqvo-assets-control-frontend, served by the
 #     Nginx web gateway at /assets-control/ (apps.yaml web_path; never through Kong). Its /config.json points
 #     at the API through Kong's host origin (the split localhost edge: the page on http://localhost, the API
-#     on http://localhost:8000), so the chart's cors KongPlugin grants _platform.yaml's origin.
+#     on http://localhost:8000), so the chart's cors KongPlugin grants _platform.yaml's origin. a2aBaseUrl is
+#     the Agent Router's edge (http://localhost:8010): the Agent console's browser sends A2A there itself (app
+#     ADR 0014), allowed by the agent-router-cors SecurityPolicy (ADR 0017).
 #
 # Image tags (api: image.tag, web: web.image.tag) come from Terraform (terraform/targets/k3s.images.yaml).
 # GITHUB_TOKEN: read from Secret iqvo-assets-control-github (key GITHUB_TOKEN), created by hand, never in
@@ -40,17 +45,27 @@ gatewayApi:
 
 mcp:
   enabled: true
-  # The release the k3s images are pinned at (terraform/targets/k3s.images.yaml: 3dde86c = tag v0.1.6);
+  # The release the k3s images are pinned at (terraform/targets/k3s.images.yaml: 43a8a8b = tag v0.1.10);
   # cmd/mcp publishes it as the server card's version (MCP_SERVER_VERSION). Bump it with every pin.
-  serverVersion: "0.1.6"
+  serverVersion: "0.1.10"
   route:
     enabled: true
     path: /api/mcp/iqvo-assets-control
+
+a2a:
+  enabled: true
+  # The Agent Card's version (SERVICE_VERSION): the release the k3s images are pinned at, like mcp.serverVersion.
+  # Bump it with every pin.
+  serverVersion: "0.1.10"
+  route:
+    enabled: true
+    path: /api/a2a/iqvo-assets-control
 
 web:
   enabled: true
   config:
     apiBaseUrl: http://localhost:8000/api/iqvo-assets-control
+    a2aBaseUrl: http://localhost:8010/api/a2a
 
 kongPlugins:
   cors:

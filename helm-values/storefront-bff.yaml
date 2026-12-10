@@ -16,6 +16,17 @@ config:
   # plain http behind the kind web gateway: the cart/session cookie is not
   # Secure in the local cluster.
   cookieSecure: "false"
+
+# Conversational shopping assistant (storefront-bff ADR 0010): POST
+# /api/storefront/assistant/turns. llm = the model-backed reasoner, offered only
+# the L1/L2 shopper tools plus propose_cart_line; any model failure falls back to
+# the deterministic responder. The key is never a value: existingSecret is the
+# storefront-bff-anthropic Secret Terraform creates (20-apps application_secrets).
+assistant:
+  mode: "llm"
+  maxToolCalls: "8"
+  llm:
+    existingSecret: storefront-bff-anthropic
 gatewayApi:
   enabled: true
   hosts:
@@ -42,3 +53,30 @@ kongPlugins:
     enabled: true
   prometheus:
     enabled: true
+  # storefront-bff ADR 0011: the Kong half of the assistant rate limit, for
+  # callers that reach /api/storefront/assistant/{turns,feedback} through Kong
+  # directly (a second HTTPRoute with exact matches plus a rate-limiting
+  # KongPlugin, by client IP). Shopper traffic from storefront-web reaches the
+  # BFF in-cluster and is limited inside the BFF (assistant.ratePerMinute).
+  assistantRateLimit:
+    enabled: true
+    minute: 20
+    hour: 300
+
+# Agent surfaces (storefront-bff ADR 0008 MCP, ADR 0009 A2A; Agentic Standard v2 AS-9):
+# the shopper-shaped commerce edge for outside agents. Both have no database, no Kafka
+# and no cookie; prepare_checkout only hands off with a continue_url on the storefront
+# host, never completes a purchase. Unauthenticated by the fleet decision. Exposed on the
+# Agent Router (parentRefs from _platform.yaml), like every other context's surfaces.
+mcp:
+  enabled: true
+  storefrontWebUrl: "http://storefront.localhost"
+  route:
+    enabled: true
+    path: /api/mcp/storefront-bff
+a2a:
+  enabled: true
+  storefrontWebUrl: "http://storefront.localhost"
+  route:
+    enabled: true
+    path: /api/a2a/storefront-bff

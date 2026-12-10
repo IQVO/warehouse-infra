@@ -28,6 +28,8 @@
 #    would share (ADR 0003 D2);
 #  - the application name is checked against terraform/apps.yaml first, because
 #    TF_WORKSPACE would otherwise create a workspace for a typo;
+#  - plan/apply check that every image pinned in targets/<target>.images.yaml exists in ghcr
+#    (scripts/check-pinned-images.py; a missing tag stops the run, an unreachable registry warns);
 #  - plan/apply/destroy get -lock-timeout=300s, so a second session queues
 #    behind the first instead of failing.
 set -euo pipefail
@@ -46,6 +48,7 @@ elif [[ "${1:-}" == --target=* ]]; then
 fi
 [[ "${target}" == kind ]] && { echo "error: kind is banned (ADR 0011); every deploy targets k3s" >&2; exit 1; }
 [[ -n "${target}" ]] || target=k3s
+target_name="${target}"
 state_suffix=""
 target_vars=""
 if [[ -n "${target}" ]]; then
@@ -94,6 +97,22 @@ run_in() {
     if [[ "${state_cmds}" != *" ${cmd} "* && "${plain_cmds}" != *" ${cmd} "* ]]; then
       die "'${cmd}' is not supported with --target ${target}: it would use the retired kind state"
     fi
+  fi
+  # A pinned image that does not exist in ghcr fails the apply late (ImagePullBackOff). Check once per run,
+  # for the layers that deploy images; a missing tag stops here, an unreachable registry only warns.
+  if [[ "${cmd}" == plan || "${cmd}" == apply ]] && [[ "${dir}" != *00-cluster && -z "${images_checked:-}" ]]; then
+    python3 "${repo}/scripts/check-pinned-images.py" "${tf_dir}/targets/${target_name}.images.yaml" || exit 1
+    images_checked=1
+  fi
+  # ADR 0018: the deploy rule covers the artifacts (checked above and by terraform plan); the Terraform source
+  # commit is recorded, not gated. One line per run so the log says what was applied.
+  if [[ "${cmd}" == apply && -z "${provenance_printed:-}" ]]; then
+    local prov_sha prov_tag prov_dirty=""
+    prov_sha="$(git -C "${repo}" rev-parse --short HEAD 2>/dev/null || echo unknown)"
+    prov_tag="$(git -C "${repo}" describe --tags --exact-match 2>/dev/null || true)"
+    [[ -n "$(git -C "${repo}" status --porcelain --untracked-files=no 2>/dev/null)" ]] && prov_dirty=" +dirty"
+    echo "provenance: warehouse-infra ${prov_sha}${prov_dirty} ${prov_tag:-(untagged: the Terraform source is not a release artifact, ADR 0018)}" >&2
+    provenance_printed=1
   fi
   case "${cmd}" in
     plan | apply | destroy | refresh | import)

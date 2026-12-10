@@ -151,7 +151,7 @@
     {
       "type": "timeseries",
       "title": "Request rate by route",
-      "description": "http_server_request_duration_seconds_count, the otelchi RED metric every fleet service emits per ADR-0009. Filtered to service_name=~\"process-path-management.*\" so the OLTP, analytics projector/reports and MCP processes all show up on one panel.",
+      "description": "http_server_request_duration_seconds_count, the otelchi RED metric every fleet service emits per ADR-0009. Filtered to service_name=~\"process-path-management.*\" so the OLTP, analytics projector/reports and MCP processes all show up on one panel. Kubelet /healthz probes are excluded (http_route!=\"/healthz\") -- the services already drop /healthz from otelchi spans and the otelchimetric histogram, this filter keeps historical probe series out of the panel too.",
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"
@@ -175,7 +175,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "sum by (service_name, http_route) (rate(http_server_request_duration_seconds_count{service_name=~\"process-path-management.*\"}[5m]))",
+          "expr": "sum by (service_name, http_route) (rate(http_server_request_duration_seconds_count{service_name=~\"process-path-management.*\", http_route!=\"/healthz\"}[5m]))",
           "legendFormat": "{{service_name}} {{http_route}}"
         }
       ]
@@ -239,7 +239,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "histogram_quantile(0.95, sum by (service_name, le) (rate(http_server_request_duration_seconds_bucket{service_name=~\"process-path-management.*\"}[5m])))",
+          "expr": "histogram_quantile(0.95, sum by (service_name, le) (rate(http_server_request_duration_seconds_bucket{service_name=~\"process-path-management.*\", http_route!=\"/healthz\"}[5m])))",
           "legendFormat": "{{service_name}} p95"
         }
       ]

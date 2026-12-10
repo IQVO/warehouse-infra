@@ -322,6 +322,17 @@ CHARTS: dict[str, dict[str, str]] = {
     "../../storefront-web/charts/storefront-web": {
         "config.bffUrl": "http://storefront-bff.example.invalid",
     },
+    "../../b2b-storefront-bff/charts/b2b-storefront-bff": {
+        "config.productDiscoveryUrl": "http://product-discovery.example.invalid",
+        "config.deliveryPromiseUrl": "http://delivery-promise.example.invalid",
+        "config.shoppingCartUrl": "http://shopping-cart.example.invalid",
+        "config.checkoutUrl": "http://checkout.example.invalid",
+        "config.customerOrderingUrl": "http://customer-ordering.example.invalid",
+        "config.pricingUrl": "http://pricing.example.invalid",
+    },
+    "../../b2b-storefront-web/charts/b2b-storefront-web": {
+        "config.bffUrl": "http://b2b-storefront-bff.example.invalid",
+    },
     "../../customer-ordering/charts/customer-ordering": {
         "a2a.enabled": "true",
         "mcp.enabled": "true", "frontend.enabled": "true",

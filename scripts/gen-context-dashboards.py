@@ -537,7 +537,15 @@ CONTEXTS = [
         # rows stay empty until the chart attaches a Kong prometheus plugin.
         "service_regex": "storefront-bff.*",
         "loki_app": "storefront-bff",
-        "business_metrics": [],
+        "business_metrics": [
+            (
+                # Source: storefront-bff internal/application/usecases/assistant.go
+                # (instrument `storefront_bff.assistant.turns`, ADR 0010).
+                "storefront_bff_assistant_turns_total",
+                "source",
+                "Shopping-assistant turns by who answered: model (the LLM) or deterministic (the fallback responder). A deterministic share near 100% while the assistant is configured for llm means the model path is down (invalid key, provider outage, breaker open); StorefrontAssistantFallbackHigh fires on it.",
+            ),
+        ],
     },
     {
         "key": "storefront-web",
@@ -547,6 +555,25 @@ CONTEXTS = [
         # rows stay empty until the chart attaches a Kong prometheus plugin.
         "service_regex": "storefront-web.*",
         "loki_app": "storefront-web",
+        "business_metrics": [],
+    },
+    {
+        "key": "b2b-storefront-bff",
+        "title": "B2B Storefront BFF",
+        "uid": "warehouse-b2b-storefront-bff",
+        # Second client of the ecosystem (business buyers); same observability standard as
+        # storefront-bff. No business counter yet: quick orders and bulk quotes are visible in the RED rows.
+        "service_regex": "b2b-storefront-bff.*",
+        "loki_app": "b2b-storefront-bff",
+        "business_metrics": [],
+    },
+    {
+        "key": "b2b-storefront-web",
+        "title": "B2B Storefront Web",
+        "uid": "warehouse-b2b-storefront-web",
+        # Second client of the ecosystem (business buyers); the SSR app of b2b-storefront-bff.
+        "service_regex": "b2b-storefront-web.*",
+        "loki_app": "b2b-storefront-web",
         "business_metrics": [],
     },
     {
@@ -1070,9 +1097,9 @@ def build_dashboard(ctx):
         panel(
             0, y, 8, 8,
             "Request rate by route",
-            f"http_server_request_duration_seconds_count, the otelchi RED metric every fleet service emits per ADR-0009. Filtered to service_name=~\"{svc_re}\" so the OLTP, analytics projector/reports and MCP processes all show up on one panel.",
+            f"http_server_request_duration_seconds_count, the otelchi RED metric every fleet service emits per ADR-0009. Filtered to service_name=~\"{svc_re}\" so the OLTP, analytics projector/reports and MCP processes all show up on one panel. Kubelet /healthz probes are excluded (http_route!=\"/healthz\") -- the services already drop /healthz from otelchi spans and the otelchimetric histogram, this filter keeps historical probe series out of the panel too.",
             [target(
-                f'sum by (service_name, http_route) (rate(http_server_request_duration_seconds_count{{service_name=~"{svc_re}"}}[5m]))',
+                f'sum by (service_name, http_route) (rate(http_server_request_duration_seconds_count{{service_name=~"{svc_re}", http_route!="/healthz"}}[5m]))',
                 legend="{{service_name}} {{http_route}}",
             )],
             unit="reqps",
@@ -1096,7 +1123,7 @@ def build_dashboard(ctx):
             "Request duration p95, by process",
             "http.server.request.duration histogram (seconds), the ONLY sanctioned RED-latency source per ADR-0009 -- no service hand-rolls its own HTTP timer.",
             [target(
-                f'histogram_quantile(0.95, sum by (service_name, le) (rate(http_server_request_duration_seconds_bucket{{service_name=~"{svc_re}"}}[5m])))',
+                f'histogram_quantile(0.95, sum by (service_name, le) (rate(http_server_request_duration_seconds_bucket{{service_name=~"{svc_re}", http_route!="/healthz"}}[5m])))',
                 legend="{{service_name}} p95",
             )],
             unit="s",
@@ -1341,6 +1368,129 @@ def build_gateway_overview():
         "tags": ["warehouse", "kong", "gateway"],
         "timezone": "browser",
         "time": {"from": "now-30m", "to": "now"},
+        "refresh": "30s",
+        "schemaVersion": 39,
+        "panels": panels,
+    }
+
+
+# Agent operations (AI product assessment 2026-12-06, decision D10): one
+# screen for the two model-backed paths -- is the model answering, what does
+# it cost, how fast is it, does it agree with the deterministic policy, and
+# what do shoppers think of it. Series come from storefront-bff (ADR 0010 and
+# its 2026-12-06 implementation notes) and warehouse-ops-agent (ADR 0004,
+# ADR 0038); both adapters follow the OpenTelemetry GenAI conventions.
+# Price per million tokens for the cost estimate (USD, list price of the
+# default model claude-sonnet-4-5 on 2026-12-06). An estimate, not a bill.
+GENAI_PRICE_INPUT_PER_MTOK = 3
+GENAI_PRICE_OUTPUT_PER_MTOK = 15
+
+
+def build_agent_operations():
+    turns = "storefront_bff_assistant_turns_total"
+    arbs = "ops_agent_llm_arbitrations_total"
+    agree = "ops_agent_llm_agreement_total"
+    tokens = "gen_ai_client_token_usage"
+    dur = "gen_ai_client_operation_duration_seconds"
+    panels = []
+    y = 0
+    panels.append(row(y, "Is the model answering?"))
+    y += 1
+    panels.append(panel(
+        0, y, 8, 8,
+        "Assistant turns by source and reason",
+        "storefront-bff shopping-assistant turns per second, by who answered (model or deterministic) and the fallback reason (none, model_failed, timeout, breaker_open, budget_exhausted, deterministic_configured). Every turn answers 200, so this is where a dead model path shows.",
+        [target(f"sum by (source, reason) (rate({turns}[5m]))", legend="{{source}} / {{reason}}")],
+        unit="reqps",
+    ))
+    panels.append(panel(
+        8, y, 8, 8,
+        "Assistant fallback share",
+        "Share of assistant turns answered deterministically over 15 minutes. StorefrontAssistantFallbackHigh fires above 50% (at least 3 turns).",
+        [target(f'sum(increase({turns}{{source="deterministic"}}[15m])) / sum(increase({turns}[15m]))', legend="fallback share")],
+        unit="percentunit",
+    ))
+    panels.append(panel(
+        16, y, 8, 8,
+        "Ops reasoner arbitrations by source and trigger",
+        "warehouse-ops-agent arbitrations per second by winning source (deterministic, llm, fallback) and trigger (request, or the shadow sampler, ADR 0038). OpsAgentReasonerFallbackHigh fires when fallback exceeds 50% over 30 minutes.",
+        [target(f"sum by (source, trigger) (rate({arbs}[5m]))", legend="{{source}} / {{trigger}}")],
+        unit="ops",
+    ))
+    y += 8
+    panels.append(row(y, "Cost"))
+    y += 1
+    panels.append(panel(
+        0, y, 12, 8,
+        "Tokens per minute by service, model and type",
+        "gen_ai.client.token.usage summed per minute: input and output tokens per service and model, from the Messages API usage object of every call.",
+        [target(f"sum by (service_name, gen_ai_request_model, gen_ai_token_type) (rate({tokens}_sum[5m])) * 60",
+                legend="{{service_name}} {{gen_ai_request_model}} {{gen_ai_token_type}}")],
+        unit="short",
+    ))
+    panels.append(panel(
+        12, y, 6, 8,
+        "Estimated spend, last 24 h (USD)",
+        f"Input tokens x {GENAI_PRICE_INPUT_PER_MTOK} USD and output tokens x {GENAI_PRICE_OUTPUT_PER_MTOK} USD per million (list price of the default model). An estimate for trend-watching, not a bill.",
+        [target(
+            f'(sum(increase({tokens}_sum{{gen_ai_token_type="input"}}[24h])) * {GENAI_PRICE_INPUT_PER_MTOK} '
+            f'+ sum(increase({tokens}_sum{{gen_ai_token_type="output"}}[24h])) * {GENAI_PRICE_OUTPUT_PER_MTOK}) / 1000000',
+            legend="USD")],
+        unit="currencyUSD",
+        ptype="stat",
+    ))
+    panels.append(panel(
+        18, y, 6, 8,
+        "Assistant daily token budget used",
+        "storefront-bff tokens spent today (UTC) over ASSISTANT_DAILY_TOKEN_BUDGET, per pod. At 100% the assistant answers deterministically (reason budget_exhausted); GenAITokenBudgetNearlySpent fires at 80%.",
+        [target("max by (pod) (storefront_bff_assistant_tokens_spent_today / storefront_bff_assistant_token_budget)", legend="{{pod}}")],
+        unit="percentunit",
+        ptype="stat",
+    ))
+    y += 8
+    panels.append(row(y, "Latency and errors"))
+    y += 1
+    panels.append(panel(
+        0, y, 12, 8,
+        "Model call duration p95 by service",
+        "gen_ai.client.operation.duration p95 per service and model. Compare with the per-call timeouts (assistant turn budget, LLM_TIMEOUT).",
+        [target(f"histogram_quantile(0.95, sum by (service_name, gen_ai_request_model, le) (rate({dur}_bucket[5m])))",
+                legend="{{service_name}} {{gen_ai_request_model}}")],
+        unit="s",
+    ))
+    panels.append(panel(
+        12, y, 12, 8,
+        "Failed model calls by error type",
+        "Model calls that failed per second, by error.type (timeout, http_4xx, http_5xx, breaker_open, transport). A steady http_4xx is usually a rejected key: see the AI incident runbook.",
+        [target(f'sum by (service_name, error_type) (rate({dur}_count{{error_type!=""}}[5m]))', legend="{{service_name}} {{error_type}}")],
+        unit="ops",
+    ))
+    y += 8
+    panels.append(row(y, "Quality signals"))
+    y += 1
+    panels.append(panel(
+        0, y, 12, 8,
+        "Reasoner agreement with the deterministic policy",
+        "Share of valid model plans that agreed with the deterministic decision over 1 hour, by trigger. This is the shadow-mode rollout gate (warehouse-ops-agent ADR 0004, AS-8).",
+        [target(f'sum by (trigger) (increase({agree}{{agree="true"}}[1h])) / sum by (trigger) (increase({agree}[1h]))', legend="{{trigger}}")],
+        unit="percentunit",
+    ))
+    panels.append(panel(
+        12, y, 12, 8,
+        "Shopper feedback by rating and reason",
+        "storefront-bff thumbs up/down per hour, by reason (storefront-bff ADR 0011). Each rating joins its turn in Loki by turn_id.",
+        [target("sum by (rating, reason) (increase(storefront_bff_assistant_feedback_total[1h]))", legend="{{rating}} {{reason}}")],
+        unit="short",
+    ))
+    return {
+        "annotations": {"list": []},
+        "editable": True,
+        "graphTooltip": 1,
+        "title": "Warehouse — Agent operations (model-backed paths)",
+        "uid": "warehouse-agent-operations",
+        "tags": ["warehouse", "agents", "genai"],
+        "timezone": "browser",
+        "time": {"from": "now-6h", "to": "now"},
         "refresh": "30s",
         "schemaVersion": 39,
         "panels": panels,
@@ -1679,7 +1829,85 @@ def build_alert_rules():
         })
         groups.append({"name": f"warehouse-{key}", "rules": rules})
         groups.append({"name": f"warehouse-{key}-slo", "rules": build_slo_rules(ctx)})
+    groups.append({"name": "warehouse-agent-operations", "rules": build_agent_operations_rules()})
     return {"groups": groups}
+
+
+# Agent operations (AI product assessment 2026-12-06): the two model-backed
+# paths answer 200 even when the model is down, because a deterministic
+# responder takes over (storefront-bff ADR 0010, warehouse-ops-agent ADR
+# 0004). The fallback share is therefore the only signal that the model path
+# is dead (an invalid provider key, an outage, an open breaker). Each alert
+# needs a traffic floor so one failed turn on an idle cluster does not fire.
+AI_RUNBOOK_URL = "https://iqvo.github.io/warehouse-docs/fleet-operations/ai-incident-runbook"
+ASSISTANT_FALLBACK_RATIO = 0.5
+ASSISTANT_MIN_TURNS = 3
+REASONER_FALLBACK_RATIO = 0.5
+REASONER_MIN_ARBITRATIONS = 3
+TOKEN_BUDGET_WARN_RATIO = 0.8
+
+
+def build_agent_operations_rules():
+    turns = "storefront_bff_assistant_turns_total"
+    arbs = "ops_agent_llm_arbitrations_total"
+    pct = int(ASSISTANT_FALLBACK_RATIO * 100)
+    return [
+        {
+            "alert": "StorefrontAssistantFallbackHigh",
+            "expr": (
+                f'(sum(increase({turns}{{source="deterministic"}}[15m])) / sum(increase({turns}[15m])) > {ASSISTANT_FALLBACK_RATIO}) '
+                f"and sum(increase({turns}[15m])) >= {ASSISTANT_MIN_TURNS}"
+            ),
+            "for": "15m",
+            "labels": {"context": "storefront-bff", "severity": "warning"},
+            "annotations": {
+                "summary": f"Storefront BFF: more than {pct}% of shopping-assistant turns were answered without the model",
+                "description": (
+                    "{{ $value | humanizePercentage }} of the assistant turns over the last 15 minutes fell back to the "
+                    "deterministic responder. Shoppers still get answers (basic search mode), but the model path is down: "
+                    "check the provider key (a 401 from the Messages API), the breaker and the model timeout. "
+                    "The pod log line 'assistant model unavailable; answered deterministically' carries the reason."
+                ),
+                "runbook_url": AI_RUNBOOK_URL,
+                "dashboard_url": f"{GRAFANA_URL}/d/warehouse-storefront-bff",
+            },
+        },
+        {
+            "alert": "OpsAgentReasonerFallbackHigh",
+            "expr": (
+                f'(sum(increase({arbs}{{source="fallback"}}[30m])) / sum(increase({arbs}[30m])) > {REASONER_FALLBACK_RATIO}) '
+                f"and sum(increase({arbs}[30m])) >= {REASONER_MIN_ARBITRATIONS}"
+            ),
+            "for": "15m",
+            "labels": {"context": "warehouse-ops-agent", "severity": "warning"},
+            "annotations": {
+                "summary": f"Warehouse Ops Agent: more than {int(REASONER_FALLBACK_RATIO * 100)}% of reasoner arbitrations fell back",
+                "description": (
+                    "{{ $value | humanizePercentage }} of the LLM arbitrations over the last 30 minutes returned the "
+                    "deterministic decision because the model plan failed, timed out or was out of vocabulary "
+                    "(LLM_MODE=on). Operators still get the deterministic answer; the model path needs attention."
+                ),
+                "runbook_url": AI_RUNBOOK_URL,
+                "dashboard_url": f"{GRAFANA_URL}/d/warehouse-warehouse-ops-agent",
+            },
+        },
+        {
+            "alert": "GenAITokenBudgetNearlySpent",
+            "expr": f"max by (pod) (storefront_bff_assistant_tokens_spent_today / storefront_bff_assistant_token_budget) >= {TOKEN_BUDGET_WARN_RATIO}",
+            "for": "5m",
+            "labels": {"context": "storefront-bff", "severity": "warning"},
+            "annotations": {
+                "summary": f"Storefront BFF: the assistant has spent {int(TOKEN_BUDGET_WARN_RATIO * 100)}% of its daily token budget",
+                "description": (
+                    "{{ $labels.pod }} has used {{ $value | humanizePercentage }} of ASSISTANT_DAILY_TOKEN_BUDGET today (UTC). "
+                    "Past 100% the assistant answers deterministically (reason budget_exhausted) until midnight UTC. "
+                    "Check turns per client and tokens per turn before raising the budget."
+                ),
+                "runbook_url": AI_RUNBOOK_URL,
+                "dashboard_url": f"{GRAFANA_URL}/d/warehouse-agent-operations",
+            },
+        },
+    ]
 
 
 def write_json(path, obj):
@@ -1701,6 +1929,7 @@ def main(repo_root=REPO_ROOT):
     gateway_dir = os.path.join(repo_root, "terraform", "dashboards")
     write_json(os.path.join(gateway_dir, "kong-gateway-overview.json"), build_gateway_overview())
     write_json(os.path.join(gateway_dir, "logs-overview.json"), build_logs_overview())
+    write_json(os.path.join(gateway_dir, "agent-operations.json"), build_agent_operations())
 
     alerting_dir = os.path.join(repo_root, "terraform", "alerting")
     os.makedirs(alerting_dir, exist_ok=True)

@@ -170,15 +170,14 @@ variable "pgbouncer_image_tag" {
 
 variable "deploy_istio" {
   description = <<-EOT
-    Whether to run istiod (istio.tf). Off: no workload has an istio-proxy sidecar
-    (the apps namespace is istio-injection=disabled, ADR 0011) and there is no
-    PeerAuthentication, AuthorizationPolicy, VirtualService, DestinationRule or
-    Istio Gateway, so istiod serves nothing while it holds a pod slot (and its
-    HPA may scale it to 5) on a 110-pod node. istio-base (the CRDs, no pods)
-    stays installed. Set true to bring the control plane back.
+    Whether to run istiod (istio.tf). On (ADR 0016) because Kiali needs a
+    control plane to read. No workload has an istio-proxy sidecar (the apps
+    namespace is istio-injection=disabled, ADR 0011), so istiod configures
+    nothing yet; it holds a pod slot (its HPA may scale it to 5) on a 110-pod
+    node. Set false to run CRDs only (istio-base, no pods); that also disables Kiali.
   EOT
   type        = bool
-  default     = false
+  default     = true
 }
 
 variable "istio_version" {
@@ -378,9 +377,9 @@ variable "grafana_admin_password" {
 # ---------------------------------------------------------------------------
 
 variable "deploy_kiali" {
-  description = "Whether to install Kiali (kiali.tf). Depends on Istio (deploy_istio) and Prometheus; has no effect if either is off. Off by default: with no sidecars there is no mesh traffic to draw, and the pod takes a slot on a 110-pod node."
+  description = "Whether to install Kiali (kiali.tf). Depends on Istio (deploy_istio) and Prometheus; has no effect if either is off. On by default (ADR 0016). With no sidecars there is no mesh traffic to draw yet; the pod takes a slot on a 110-pod node."
   type        = bool
-  default     = false
+  default     = true
 }
 
 variable "kiali_chart_version" {
