@@ -1,0 +1,9 @@
+# CPU-request overlay for b2b-storefront-web (see customer-ordering for the rationale:
+# chart defaults request 50-100m per container, real use is a fraction of
+# that). Only requests.cpu is lowered; limits keep the chart defaults. The
+# Application's last value file (ADR 0002 D2). Memory = the sibling's
+# measured request (storefront-web); re-measure after a day on k3s.
+resources:
+  requests:
+    cpu: 25m
+    memory: 176Mi

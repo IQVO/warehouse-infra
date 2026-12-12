@@ -151,7 +151,7 @@
     {
       "type": "timeseries",
       "title": "Request rate by route",
-      "description": "http_server_request_duration_seconds_count, the otelchi RED metric every fleet service emits per ADR-0009. Filtered to service_name=~\"storefront-bff.*\" so the OLTP, analytics projector/reports and MCP processes all show up on one panel.",
+      "description": "http_server_request_duration_seconds_count, the otelchi RED metric every fleet service emits per ADR-0009. Filtered to service_name=~\"storefront-bff.*\" so the OLTP, analytics projector/reports and MCP processes all show up on one panel. Kubelet /healthz probes are excluded (http_route!=\"/healthz\") -- the services already drop /healthz from otelchi spans and the otelchimetric histogram, this filter keeps historical probe series out of the panel too.",
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"
@@ -175,7 +175,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "sum by (service_name, http_route) (rate(http_server_request_duration_seconds_count{service_name=~\"storefront-bff.*\"}[5m]))",
+          "expr": "sum by (service_name, http_route) (rate(http_server_request_duration_seconds_count{service_name=~\"storefront-bff.*\", http_route!=\"/healthz\"}[5m]))",
           "legendFormat": "{{service_name}} {{http_route}}"
         }
       ]
@@ -239,8 +239,52 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "histogram_quantile(0.95, sum by (service_name, le) (rate(http_server_request_duration_seconds_bucket{service_name=~\"storefront-bff.*\"}[5m])))",
+          "expr": "histogram_quantile(0.95, sum by (service_name, le) (rate(http_server_request_duration_seconds_bucket{service_name=~\"storefront-bff.*\", http_route!=\"/healthz\"}[5m])))",
           "legendFormat": "{{service_name}} p95"
+        }
+      ]
+    },
+    {
+      "type": "row",
+      "title": "Storefront BFF \u2014 business metrics (Tier 2, ADR-0009)",
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 18
+      },
+      "collapsed": false,
+      "panels": []
+    },
+    {
+      "type": "timeseries",
+      "title": "storefront_bff_assistant_turns_total",
+      "description": "Shopping-assistant turns by who answered: model (the LLM) or deterministic (the fallback responder). A deterministic share near 100% while the assistant is configured for llm means the model path is down (invalid key, provider outage, breaker open); StorefrontAssistantFallbackHigh fires on it.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 24,
+        "x": 0,
+        "y": 19
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "sum by (source) (rate(storefront_bff_assistant_turns_total[5m]))",
+          "legendFormat": "{{source}}"
         }
       ]
     },
@@ -251,7 +295,7 @@
         "h": 1,
         "w": 24,
         "x": 0,
-        "y": 18
+        "y": 27
       },
       "collapsed": false,
       "panels": []
@@ -268,7 +312,7 @@
         "h": 8,
         "w": 12,
         "x": 0,
-        "y": 19
+        "y": 28
       },
       "fieldConfig": {
         "defaults": {
@@ -300,7 +344,7 @@
         "h": 8,
         "w": 12,
         "x": 12,
-        "y": 19
+        "y": 28
       },
       "fieldConfig": {
         "defaults": {
@@ -327,7 +371,7 @@
         "h": 1,
         "w": 24,
         "x": 0,
-        "y": 27
+        "y": 36
       },
       "collapsed": false,
       "panels": []
@@ -344,7 +388,7 @@
         "h": 9,
         "w": 16,
         "x": 0,
-        "y": 28
+        "y": 37
       },
       "targets": [
         {
@@ -380,7 +424,7 @@
         "h": 9,
         "w": 8,
         "x": 16,
-        "y": 28
+        "y": 37
       },
       "targets": [
         {
@@ -412,7 +456,7 @@
         "h": 6,
         "w": 8,
         "x": 16,
-        "y": 37
+        "y": 46
       },
       "targets": [
         {

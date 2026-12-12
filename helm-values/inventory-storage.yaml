@@ -85,13 +85,27 @@ analytics:
     route:
       enabled: true
       path: /api/inventory-storage/reports
+# timeoutSeconds is set because the Kubernetes default is 1 s. Under host CPU contention (2026-12-05: load
+# average 117-146 on the Multipass host) this pod missed its 1 s probes: the liveness probe killed it (exit
+# 137; 277 restarts in 14 days) and its readiness probe failed with "context deadline exceeded
+# (Client.Timeout exceeded while awaiting headers)", so Kong answered 503 "failure to get a peer from the
+# ring-balancer" to every caller until it was back. 5 s (liveness) and 3 s (readiness) tolerate a busy host
+# without hiding a hung process: failureThreshold still needs 6 liveness misses (about a minute).
 livenessProbe:
   httpGet:
     path: /healthz
     port: http
   initialDelaySeconds: 15
   periodSeconds: 10
+  timeoutSeconds: 5
   failureThreshold: 6
+readinessProbe:
+  httpGet:
+    path: /readyz
+    port: http
+  initialDelaySeconds: 3
+  periodSeconds: 5
+  timeoutSeconds: 3
 
 
 # Formerly computed by terraform/services.tf (ADR 0002 phase 3, docs/adr/0002-application-delivery-boundary.md).

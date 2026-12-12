@@ -1,27 +1,31 @@
 # Written by scripts/k3s-pin-images.sh from a publish-images run (ADR 0011).
 # image: tag of ghcr.io/iqvo/warehouse-infra/<app>; frontend: tag of <app>-frontend.
-run: 45005443253
+run: 47675014370
 images:
   amr-fleet-control:
-    image: 09a8f19-arm64
+    image: 7459780-arm64
   asrs-control:
-    image: a3e172d-arm64
+    image: 1ed1375-arm64
+  b2b-storefront-bff:
+    image: ccc9ed6-arm64
+  b2b-storefront-web:
+    image: bd490e2-arm64
   checkout:
-    image: 1332afc-arm64
+    image: 53cd51a-arm64
   customer-ordering:
     frontend: 1426ff6-4de8513-arm64
     image: 1426ff6-arm64
   customer-payments:
-    image: a18d5dd-arm64
+    image: f1d9398-arm64
   customer-returns:
-    image: fb504b5-arm64
+    image: 1141dcb-arm64
   delivery-promise:
     frontend: 422fced-4de8513-arm64
     image: 422fced-arm64
   dock-scheduling:
     image: a1a029c-arm64
   ecosystem:
-    frontend: 6f208a3-4de8513-arm64
+    frontend: 99838a5-4de8513-arm64
   equipment-emulator:
     image: b58201e-arm64
   exception-management:
@@ -39,17 +43,20 @@ images:
   inventory-storage:
     frontend: 89deb13-4de8513-arm64
     image: 89deb13-arm64
+  iqvo-assets-control:
+    frontend: 43a8a8b-6e506c9-arm64
+    image: 43a8a8b-arm64
   labor-performance:
     frontend: 87879d7-4de8513-arm64
     image: 87879d7-arm64
   last-mile-delivery:
-    frontend: a19c58a-99062e8-arm64
-    image: a19c58a-arm64
+    frontend: 85b2094-dac76f8-arm64
+    image: 85b2094-arm64
   linehaul-transportation:
-    frontend: 6298b25-e238bf7-arm64
-    image: 6298b25-arm64
+    frontend: e316af4-dac76f8-arm64
+    image: e316af4-arm64
   material-flow-control:
-    image: e3cc5db-arm64
+    image: bc26b63-arm64
   network-fulfillment:
     frontend: f4acb13-4de8513-arm64
     image: f4acb13-arm64
@@ -74,19 +81,19 @@ images:
   outbound-shipping:
     image: 857edfd-arm64
   payment-provider-simulator:
-    image: 2ef4afa-arm64
+    image: f07ce2b-arm64
   pick-face-replenishment:
     frontend: 1c14320-4de8513-arm64
     image: 1c14320-arm64
   pricing:
-    image: a145dbe-arm64
+    image: ccd232f-arm64
   process-path-management:
     frontend: c0e37ed-4de8513-arm64
     image: c0e37ed-arm64
   product-content:
-    image: 40f7702-arm64
+    image: 5aa0e73-arm64
   product-discovery:
-    image: 1e59738-arm64
+    image: e9ec34a-arm64
   product-master:
     frontend: 64a6bd4-4de8513-arm64
     image: 64a6bd4-arm64
@@ -94,30 +101,30 @@ images:
     frontend: e899bdc-4de8513-arm64
     image: e899bdc-arm64
   seller-inbound:
-    frontend: 1548013-99062e8-arm64
-    image: 1548013-arm64
+    frontend: ad1872b-dac76f8-arm64
+    image: ad1872b-arm64
   shipping-and-tracking:
-    frontend: 7274e3e-99062e8-arm64
-    image: 7274e3e-arm64
+    frontend: 4fa285a-dac76f8-arm64
+    image: 4fa285a-arm64
   shopping-cart:
-    image: 10747ea-arm64
+    image: 51976ab-arm64
   slotting-optimization:
     frontend: 748599c-4de8513-arm64
     image: 748599c-arm64
   storefront-bff:
-    image: 892d495-arm64
+    image: 62bf82e-arm64
   storefront-web:
-    image: 7471de9-arm64
+    image: 7463307-arm64
   task-interleaving:
     frontend: 6dfcaa1-4de8513-arm64
     image: 6dfcaa1-arm64
   vendor-connectivity:
-    frontend: 7aef347-99062e8-arm64
-    image: 7aef347-arm64
+    frontend: 88970b7-dac76f8-arm64
+    image: 88970b7-arm64
   warehouse-console:
-    frontend: 298ec71-308f597-arm64
+    frontend: d837638-6e506c9-arm64
   warehouse-ops-agent:
-    image: e33eb99-arm64
+    image: d55f44d-arm64
   warehouse-planning:
     frontend: 239e306-4de8513-arm64
     image: 239e306-arm64
@@ -125,7 +132,7 @@ images:
     frontend: 2a24a25-4de8513-arm64
     image: 2a24a25-arm64
   workforce-management:
-    frontend: 9ee15f3-4de8513-arm64
-    image: 9ee15f3-arm64
+    frontend: 17fbd64-56b7c39-arm64
+    image: 17fbd64-arm64
   yard-management:
     image: 44d605e-arm64

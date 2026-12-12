@@ -1,0 +1,24 @@
+# CPU-request overlay for iqvo-assets-control (generated from iqvo-assets-control/charts/iqvo-assets-control/values.yaml
+# on the chart PR): the api requests 50m by default, so it drops to 25m; mcp and web already request 25m.
+# Memory (capacity step 2): requests.memory = max(32Mi, 1.5 x the 24 h max working set) -- no measurement yet
+# (never deployed), so every component starts at the 32Mi floor; re-measure after a day on k3s. Limits keep
+# the chart defaults. The Application's last value file (after _platform.yaml and <app>.yaml, ADR 0002 D2).
+resources:
+  requests:
+    cpu: 25m
+    memory: 32Mi
+  # The api runs the import worker: a full fleet import (53 systems, ~1300 messages, specs) peaks at ~300-440Mi
+  # (measured 2026-12-06 with the pinned 43a8a8b image in docker: OOMKilled at 256Mi, completed at 384Mi and 1Gi).
+  # The chart's 256Mi default OOM-killed every k3s import (exit 137). Idle it sits at ~8Mi, so the request stays.
+  limits:
+    memory: 512Mi
+mcp:
+  resources:
+    requests:
+      cpu: 25m
+      memory: 32Mi
+web:
+  resources:
+    requests:
+      cpu: 25m
+      memory: 32Mi

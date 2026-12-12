@@ -33,6 +33,13 @@ locals {
       anthropic = { ANTHROPIC_API_KEY = var.anthropic_api_key }
     }
 
+    # storefront-bff's conversational shopping assistant (its ADR 0010): the same
+    # Anthropic key, shipped as the storefront-bff-anthropic Secret the chart's
+    # assistant.llm.existingSecret names (helm-values/storefront-bff.yaml).
+    "storefront-bff" = {
+      anthropic = { ANTHROPIC_API_KEY = var.anthropic_api_key }
+    }
+
     # shipping-and-tracking's always-on encryption material: the ship-to
     # snapshot key (base64 of exactly 32 bytes, hence random_id) and the
     # stop-key HMAC secret. Generated, never from Git or a variable, so no
@@ -66,8 +73,12 @@ locals {
   # lock file, the image from ghcr.io. Nothing is built here (ADR 0011).
   image = try(local.a.build_image, true) || try(local.a.publish_image, false) ? {} : null
 
+  # A standalone web UI (apps.yaml web_path) is decided from the registry
+  # here, like a site: its tag goes to web.image.tag.
   frontend = try(local.a.site, false) ? (
     var.deploy_frontends ? { values_key = "image" } : null
+    ) : try(local.a.web_path, null) != null ? (
+    var.deploy_frontends ? { values_key = "web" } : null
     ) : (
     contains(local.platform.frontend_apps, local.app_name) ? {} : null
   )

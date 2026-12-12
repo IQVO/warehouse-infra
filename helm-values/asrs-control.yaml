@@ -65,3 +65,25 @@ a2a:
 # this block (ArgoCD recreates the standalone Deployments, then prunes the agents one).
 agents:
   colocate: true
+
+# Probe budgets (README "Probe budgets for the WCS controllers"). The api container was liveness-killed
+# 268 times in 8 days to 2026-12-03 while using 5 to 16m CPU: slow to answer /healthz on a starved node,
+# and this chart has no startupProbe hook, so a boot slower than about 25 s was killed before it listened.
+# Values only: liveness waits 60 s for the boot and needs six misses in a row; readiness the same budget.
+livenessProbe:
+  httpGet:
+    path: /healthz
+    port: http
+  initialDelaySeconds: 60
+  periodSeconds: 10
+  timeoutSeconds: 5
+  failureThreshold: 6
+
+readinessProbe:
+  httpGet:
+    path: /readyz
+    port: http
+  initialDelaySeconds: 5
+  periodSeconds: 10
+  timeoutSeconds: 5
+  failureThreshold: 6

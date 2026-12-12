@@ -20,11 +20,13 @@ The product has **two independent host-facing edges**, and neither proxies to
 the other:
 
 ```
-http://localhost        ->  Nginx web gateway  ->  console shell + /mfes/<context>/ remotes + /catalog/ (EventCatalog)
+http://localhost        ->  Nginx web gateway  ->  console shell + /mfes/<context>/ remotes + /catalog/ (EventCatalog) + /assets-control/ (IQVO Assets Control UI)
 http://localhost:8000   ->  Kong               ->  /api/<context> REST APIs
+http://localhost:8010   ->  Agent Router       ->  /api/mcp/<context> MCP servers, /api/a2a/<context> A2A agents
 ```
 
-Kong never serves HTML/CSS/JavaScript; the web gateway never proxies an API.
+Kong never serves HTML/CSS/JavaScript; the web gateway never proxies an API. REST goes
+through Kong, MCP and A2A through the Agent Router (Envoy Gateway; ADR 0014, ADR 0015).
 Both bind to `127.0.0.1` only, because every REST and MCP endpoint here is
 currently unauthenticated. The rationale, the rejected alternatives and the
 consequences (CORS becomes load-bearing) are in
@@ -75,7 +77,7 @@ or synthetic.
   │   │  application, created by a Job: see "Databases")               │   │
   │   └───────────────────────────────────────────────────────────────┘   │
   │                                                                       │
-  │   ns: istio-system   Istio CRDs only (istiod, Kiali off: no sidecars) │
+  │   ns: istio-system   istiod + Kiali (no sidecars, ADR 0016)        │
   │   ns: argocd         lean ArgoCD (no Dex, notifications, ApplicationSet) │
   └───────────────────────────────────────────────────────────────────────┘
 ```
@@ -106,8 +108,11 @@ below.
 |-----------------------------------|--------------------------------------------|------------|
 | `http://localhost` (`:80`)        | `web-gateway` (`warehouse-systems`)        | **Product UI** — Nginx web gateway: console shell + `/mfes/<context>/` remotes |
 | `http://localhost/catalog/` (`:80`) | `web-gateway` -> `ecosystem` (`warehouse-systems`) | **EventCatalog** — architecture catalog at `/catalog/` (base-prefixed SSG, bytes only) |
-| `http://localhost:8000`           | `kong-kong-proxy` (`kong`)                 | **Product API** — Kong HTTP proxy, `/api/<context>/*` |
+| `http://localhost/assets-control/` (`:80`) | `web-gateway` -> `iqvo-assets-control-frontend` (`warehouse-systems`) | **IQVO Assets Control** — the design-time architecture map's standalone UI (apps.yaml `web_path`, bytes only; its API goes through Kong) |
+| `http://localhost:8000`           | `kong-kong-proxy` (`kong`)                 | **Product API** — Kong HTTP proxy, `/api/<context>/*` (REST only) |
+| `http://localhost:8010`           | `envoy-agent-router-*` (`envoy-gateway-system`) | **Agent edge** — Agent Router (Envoy Gateway): MCP at `/api/mcp/<context>`, A2A at `/api/a2a/<context>`; CORS for the web origin, used by the Assets Control Agent console (ADR 0017) |
 | `http://localhost:3000`           | `grafana` (`observability`)                | Grafana (`admin` / `var.grafana_admin_password`, default `admin`) |
+| `http://localhost:3000/explore` (Loki datasource) | `grafana` (`observability`) | **Loki UI** — Loki has no UI of its own; query logs with LogQL in Grafana Explore, or the "Warehouse — Logs overview" dashboard |
 | `http://localhost:16686`          | `jaeger` (`observability`)                 | Jaeger query UI |
 | `http://localhost:9090`           | `prometheus-server` (`observability`)      | Prometheus UI |
 | `http://localhost:20001`          | `kiali` (`istio-system`)                   | Kiali service-mesh UI |
@@ -143,6 +148,7 @@ Every bounded-context service's OLTP pod listens on container port `8080`
 | `<service>` (16 of: order-management, inventory-storage, wes-work-planning, fulfillment-execution, workforce-management, facility-layout, labor-performance, process-path-management, warehouse-planning, product-master, inbound-receiving, slotting-optimization, pick-face-replenishment, task-interleaving, returns-processing, exception-management) | `80 → 8080` | OLTP REST API, routed by Kong — except returns-processing and exception-management, whose charts render no `gatewayApi` HTTPRoute yet (ClusterIP only; see their paragraph below) |
 | `amr-fleet-control`, `amr-fleet-control-mcp`, `amr-fleet-control-a2a` | `80 → 8080`, `8090 → 8090`, `8093 → 8093` | WCS VDA 5050 master control (plan WCS-03): OLTP REST API routed by Kong, plus its read-only MCP server and A2A agent, both served by the one `amr-fleet-control-agents` pod (`agents.colocate`, ADR 0012); MQTT to `mosquitto:1883` beside equipment-emulator |
 | `material-flow-control`, `material-flow-control-mcp`, `material-flow-control-a2a` | `80 → 8080`, `8090 → 8090`, `8093 → 8093` | WCS material flow controller (plan WCS-04): OLTP REST API routed by Kong (relationship 1, `POST /transport-requests`), plus its read-only MCP server and A2A agent, both served by the one `material-flow-control-agents` pod (`agents.colocate`, ADR 0012); consumes `warehouse.asrs-control.events` and `warehouse.amr-fleet-control.events`, calls asrs-control and amr-fleet-control over HTTP |
+| `iqvo-assets-control`, `iqvo-assets-control-mcp`, `iqvo-assets-control-frontend` | `80 → 8080`, `8090 → 8090`, `80 → 8080` | Platform: the design-time architecture registry and map (reads the fleet's contracts from GitHub, never the cluster): REST API + import worker routed by Kong, its read-only MCP server on the Agent Router, and its standalone UI served by the web gateway at `/assets-control/`; Postgres only, no Kafka |
 | `<service>-mcp`                            | `8090 → 8090`          | MCP server (Streamable HTTP at `/` and `/mcp`) — every context whose `helm-values/<context>.yaml` sets `mcp.enabled` (all 16 above, plus network-fulfillment and network-inventory-planning) |
 | `<service>-reports`                        | `80 → 8092`             | Analytics read-only REST API (only where `analytics.enabled`, see `locals.tf`'s `analytics_services`) |
 | `<service>-frontend`                       | `80 → 8080`             | Module Federation remote, proxied by the web gateway at `/mfes/<context>/` |
@@ -376,6 +382,28 @@ was healthy and only slow to answer. Two settings address it
 These are Helm values for the ArgoCD release, so they take effect only after a
 Terraform apply of `argocd.tf`; merging the PR changes nothing in a running
 cluster.
+
+**Probe budgets for the WCS controllers** (`helm-values/asrs-control.yaml`,
+`helm-values/amr-fleet-control.yaml`). The same failure as ArgoCD's, on two
+services: in the 8 days to 2026-12-03 `asrs-control` was liveness-killed 268
+times and `amr-fleet-control` 208 times (exit 1). Both mains cancel their root
+context only on SIGTERM, which on this cluster only the kubelet sends, so each
+exit follows a probe kill. The two controllers used 5 to 26m CPU and had no
+throttled period in the hours measured; they were only slow to answer
+`/healthz` while the node's CPU was starved by build load on the same host.
+`asrs-control` also has no `startupProbe` hook in its chart, so a boot slower
+than about 25 s was killed before it could listen. Values only:
+
+| Setting | Value | Effect |
+| --- | --- | --- |
+| `livenessProbe` | `timeoutSeconds: 5`, `failureThreshold: 6`; `asrs-control` also `initialDelaySeconds: 60` | A container must miss six probes in a row (about a minute) before it is killed; `asrs-control` gets a 60 s boot budget in place of a startup probe. |
+| `readinessProbe` | `timeoutSeconds: 5`, `failureThreshold: 6` | A slow answer no longer drops the pod from its Service after 30 s. |
+
+These are application values, so ArgoCD rolls the two Deployments when this
+lands on `develop`. `material-flow-control` hard-codes its probes in its chart
+and keeps the defaults (1 s, 3 failures); it carries a `startupProbe` and
+restarted 16 times in the same 8 days. The harness template's own defaults
+(1 s timeout, 3 failures) are what every other API container still runs with.
 
 ### CPU-request overlay
 
@@ -743,6 +771,9 @@ collides head-on with the console shell's own client-side routes —
 | `http://localhost:8000/api/mcp/material-flow-control`     | `/api/mcp/material-flow-control` → `/mcp` | `material-flow-control-mcp.warehouse-systems.svc.cluster.local:8090` |
 | `http://localhost:8000/api/a2a/material-flow-control/*`   | `/api/a2a/material-flow-control` → `/*` | `material-flow-control-a2a.warehouse-systems.svc.cluster.local:8093` |
 | `http://localhost:8000/api/warehouse-ops-agent/*`         | `/api/warehouse-ops-agent` → `/*`    | `warehouse-ops-agent.warehouse-systems.svc.cluster.local`   |
+| `http://localhost:8000/api/iqvo-assets-control/*`         | `/api/iqvo-assets-control` → `/*`    | `iqvo-assets-control.warehouse-systems.svc.cluster.local`   |
+| `http://localhost:8010/api/mcp/iqvo-assets-control` (Agent Router) | `/api/mcp/iqvo-assets-control` → `/mcp` | `iqvo-assets-control-mcp.warehouse-systems.svc.cluster.local:8090` |
+| `http://localhost:8010/api/a2a/iqvo-assets-control/*` (Agent Router) | `/api/a2a/iqvo-assets-control` → `/*` | `iqvo-assets-control-a2a.warehouse-systems.svc.cluster.local:8093` |
 
 Container port 8080 is not an assumption: every `cmd/*/main.go` defaults
 `HTTP_ADDR` to `":8080"` and every Dockerfile `EXPOSE`s 8080.
@@ -757,10 +788,14 @@ curl -i http://localhost:8000/api/inventory-storage/healthz
 |---------------------------------------|---------------------------------------------------------------|
 | `http://localhost/`                   | `warehouse-console.warehouse-systems.svc.cluster.local`       |
 | `http://localhost/mfes/<context>/*`   | `<context>-frontend.warehouse-systems.svc.cluster.local`      |
+| `http://localhost/assets-control/*`   | `iqvo-assets-control-frontend.warehouse-systems.svc.cluster.local` |
 
 The gateway strips `/mfes/<context>` before proxying, so each remote's own nginx
 sees root-relative paths. Each remote is built with Vite base
-`/mfes/<context>/`, which keeps its chunks inside its own namespace.
+`/mfes/<context>/`, which keeps its chunks inside its own namespace. A standalone
+UI (apps.yaml `web_path`, today only iqvo-assets-control at `/assets-control/`) is
+proxied the same way: its prefix is stripped and its image is built with that
+Vite base (publish-images passes `VITE_BASE=<web_path>`).
 
 `scripts/tf.sh platform output routes`, `frontend_routes` and `product_endpoints` print the
 live tables for the ports you actually applied.
@@ -1093,8 +1128,18 @@ entry of `apps.yaml` has a dashboard, every rule names its runbook, every contex
 has the four SLO rules on a bucket Kong exports) and
 `make alert-rules-check` (promtool `check rules` plus the unit tests in
 `terraform/alerting/tests/`, including the burn-rate cases in
-`warehouse-slo-burn-rules.test.yml`; uses docker when `promtool` is not
+`warehouse-slo-burn-rules.test.yml` and the agent-operations cases in
+`warehouse-agent-operations-rules.test.yml`; uses docker when `promtool` is not
 installed).
+
+Agent operations alerts (group `warehouse-agent-operations`): the two
+model-backed paths answer 200 even when the model is down, because a
+deterministic responder takes over, so the fallback share is the only signal
+of a dead model path. `StorefrontAssistantFallbackHigh` fires when more than
+half of the shopping-assistant turns over 15 minutes were answered
+deterministically (at least 3 turns); `OpsAgentReasonerFallbackHigh` fires
+when more than half of the ops agent's LLM arbitrations over 30 minutes fell
+back (at least 3). Both link the fleet AI incident runbook.
 Both run in the CI job `observability-as-code`.
 
 ---
@@ -1270,9 +1315,9 @@ resources, so Terraform detects and repairs drift
 ([ADR 0006](docs/adr/0006-declarative-gateway-api.md)); the CRDs themselves are k3s's own
 (ADR 0011).
 
-**Istio sidecars are off.** Only the Istio CRDs (`istio-base`) are installed; `istiod` and Kiali are off
-(`deploy_istio = false`, `deploy_kiali = false`) because with no sidecars they serve nothing and each
-holds a pod slot. Set both to `true` to bring the control plane back. The applications namespace is
+**Istio sidecars are off, istiod and Kiali are on** (ADR 0016: `deploy_istio = true`, `deploy_kiali = true`;
+set either to `false` to drop them and free two pod slots). Kiali has no mesh traffic to draw until
+sidecars come back. The applications namespace is
 `istio-injection=disabled`: a stock k3s node's inotify limit (128 instances, a host setting we may
 not change) is exhausted by the sidecars around 50 pods, and they also take ~100 containers from a
 node capped at 110 pods (ADR 0011). Sidecar mode rather than ambient stays the intended shape if

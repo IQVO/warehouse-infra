@@ -17,7 +17,7 @@ variable "deploy_frontends" {
 }
 
 variable "anthropic_api_key" {
-  description = "Real Anthropic API key for warehouse-ops-agent's model-backed Reasoner (ANTHROPIC_API_KEY). Empty default so plan/apply succeed without it; see terraform/variables.tf for the full rationale -- unchanged here."
+  description = "Real Anthropic API key for warehouse-ops-agent's model-backed Reasoner and storefront-bff's shopping assistant (ANTHROPIC_API_KEY). Empty default so plan/apply succeed without it; see terraform/variables.tf for the full rationale -- unchanged here."
   type        = string
   default     = ""
   sensitive   = true

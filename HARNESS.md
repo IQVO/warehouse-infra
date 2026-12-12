@@ -40,7 +40,6 @@ All jobs below are in `.github/workflows/ci.yml` (PR and push to develop/main) u
 | `helm-lint` | `make helm-lint` over every chart | yes |
 | `chart-selector-check` | `make chart-selector-check` (chart selector conformance) | yes |
 | CodeQL | `.github/workflows/codeql.yml` (PR, push, weekly) | yes |
-| AI review | `.github/workflows/ai-review.yml` (needs `ANTHROPIC_API_KEY`; path filter `internal/domain`, `apis`, `charts`, none of which exist here, so it does not fire) | no (advisory) |
 
 `.github/workflows/publish-images.yml` (manual) builds and pushes images; it is delivery, not a sensor.
 

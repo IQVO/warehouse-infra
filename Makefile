@@ -53,11 +53,14 @@ CHARTS := \
 	../payment-provider-simulator/charts/payment-provider-simulator \
 	../storefront-bff/charts/storefront-bff \
 	../storefront-web/charts/storefront-web \
+	../b2b-storefront-bff/charts/b2b-storefront-bff \
+	../b2b-storefront-web/charts/b2b-storefront-web \
 	../asrs-control/charts/asrs-control \
 	../amr-fleet-control/charts/amr-fleet-control \
 	../material-flow-control/charts/material-flow-control \
 	../equipment-emulator/charts/equipment-emulator \
-	../customer-returns/charts/customer-returns
+	../customer-returns/charts/customer-returns \
+	../iqvo-assets-control/charts/iqvo-assets-control
 
 .PHONY: help tf-fmt-check tf-validate helm-lint shellcheck chart-selector-check observability-check alert-rules-check seed-scripts-test mcp-conformance-test seed-network seed-network-dry-run seed-network-verify seed-network-translation seed-network-translation-check check check-all
 
@@ -176,10 +179,10 @@ ALERTING_DIR := terraform/alerting
 alert-rules-check:
 	@if command -v promtool >/dev/null 2>&1; then \
 		promtool check rules $(ALERTING_DIR)/warehouse-alert-rules.json && \
-		promtool test rules $(ALERTING_DIR)/tests/warehouse-alert-rules.test.yml $(ALERTING_DIR)/tests/warehouse-slo-burn-rules.test.yml; \
+		promtool test rules $(ALERTING_DIR)/tests/warehouse-alert-rules.test.yml $(ALERTING_DIR)/tests/warehouse-slo-burn-rules.test.yml $(ALERTING_DIR)/tests/warehouse-agent-operations-rules.test.yml; \
 	else \
 		docker run --rm -v "$(CURDIR)/$(ALERTING_DIR):/w:ro" --entrypoint promtool $(PROMETHEUS_IMAGE) check rules /w/warehouse-alert-rules.json && \
-		docker run --rm -v "$(CURDIR)/$(ALERTING_DIR):/w:ro" --entrypoint promtool $(PROMETHEUS_IMAGE) test rules /w/tests/warehouse-alert-rules.test.yml /w/tests/warehouse-slo-burn-rules.test.yml; \
+		docker run --rm -v "$(CURDIR)/$(ALERTING_DIR):/w:ro" --entrypoint promtool $(PROMETHEUS_IMAGE) test rules /w/tests/warehouse-alert-rules.test.yml /w/tests/warehouse-slo-burn-rules.test.yml /w/tests/warehouse-agent-operations-rules.test.yml; \
 	fi
 
 # Post-deploy seed scripts (final-gaps E2): stdlib unit tests against real

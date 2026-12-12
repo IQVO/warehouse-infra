@@ -1,0 +1,47 @@
+# b2b-storefront-bff -- backend-for-frontend of the business-buyer storefront, the
+# second client of the ecosystem (ADR 0001 of the repo). Single api Deployment:
+# REST :8080; NO database, NO Kafka -- it composes the same six domain services as
+# storefront-bff over REST for its SSR app, and adds POST /quick-orders and
+# POST /bulk-quotes. parentRefs/CORS from _platform.yaml; image tag from Terraform;
+# CPU from kind-resources/. Kong route /api/b2b-storefront, prefix stripped.
+# No MCP, A2A or assistant (deferred, ADR 0009 of the repo).
+
+config:
+  # the six REST upstreams; all MANDATORY (the binary exits at boot naming
+  # every missing one).
+  productDiscoveryUrl: "http://product-discovery.warehouse-systems.svc.cluster.local:80"
+  deliveryPromiseUrl: "http://delivery-promise.warehouse-systems.svc.cluster.local:80"
+  shoppingCartUrl: "http://shopping-cart.warehouse-systems.svc.cluster.local:80"
+  checkoutUrl: "http://checkout.warehouse-systems.svc.cluster.local:80"
+  customerOrderingUrl: "http://customer-ordering.warehouse-systems.svc.cluster.local:80"
+  pricingUrl: "http://pricing.warehouse-systems.svc.cluster.local:80"
+  # plain http behind the web gateway: the cart/session cookie is not
+  # Secure in the local cluster.
+  cookieSecure: "false"
+
+gatewayApi:
+  enabled: true
+  hosts:
+    - path: /api/b2b-storefront
+      pathType: PathPrefix
+  stripPath: true
+
+image:
+  pullPolicy: IfNotPresent
+  repository: warehouse/b2b-storefront-bff
+
+service:
+  port: 80
+  targetPort: 8080
+  type: ClusterIP
+
+# Kong plugins (cors, prometheus, opentelemetry) rendered by the chart's kong-plugins.yaml and attached to
+# every route by annotation (fleet decision 2026-10-13). The CORS origin and the OTLP endpoint come from
+# _platform.yaml.
+kongPlugins:
+  cors:
+    enabled: true
+  opentelemetry:
+    enabled: true
+  prometheus:
+    enabled: true

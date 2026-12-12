@@ -9,3 +9,14 @@ resources:
   requests:
     cpu: 25m
     memory: 48Mi
+# mcp and a2a (ADR 0008/0009): stateless composers like the api; same lowered requests.
+mcp:
+  resources:
+    requests:
+      cpu: 25m
+      memory: 48Mi
+a2a:
+  resources:
+    requests:
+      cpu: 25m
+      memory: 48Mi
