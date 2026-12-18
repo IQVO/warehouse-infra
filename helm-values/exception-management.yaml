@@ -80,7 +80,7 @@ config:
   # Fixed, stable group ids (the chart's own defaults, stated here so the
   # deployed names are visible in this repo): a rescheduled pod resumes from
   # its committed offsets; a brand-new group re-reads the topic from the
-  # start. All ten are required (the binary exits at boot without them).
+  # start. All twelve are required (the binary exits at boot without them).
   fulfillmentExceptionsConsumerGroup: "exception-management-fulfillment"
   workPlanningExceptionsConsumerGroup: "exception-management-work-planning"
   networkFulfillmentExceptionsConsumerGroup: "exception-management-network-fulfillment"
@@ -92,6 +92,7 @@ config:
   yardManagementExceptionsConsumerGroup: "exception-management-yard-management"
   dockSchedulingExceptionsConsumerGroup: "exception-management-dock-scheduling"
   outboundShippingExceptionsConsumerGroup: "exception-management-outbound-shipping"
+  asrsControlExceptionsConsumerGroup: "exception-management-asrs-control"   # warehouse.asrs-control.events (exception-management ADR 0020)
 
 # Analytics read side. The projector's consumer group is a FIXED, stable id
 # (fleet charter naming `<ctx>-analytics`): a restarted pod resumes from its
