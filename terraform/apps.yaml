@@ -44,6 +44,15 @@
 #                 web.image.tag, and the web gateway serves it at this path
 #                 prefix (e.g. /assets-control/). The chart's web.enabled
 #                 must be true in helm-values/<app>.yaml.
+#   mcp_edge_policy
+#                 true: the application's public MCP route is an MCPRoute whose
+#                 toolSelector.include is its list in terraform/agent-edge-policy.json
+#                 (ADR 0019), so the Agent Router shows an external agent only the
+#                 tools that need no confirmation. Set it ONLY when the chart renders
+#                 `mcp.route.type: MCPRoute` AND the platform runs the external
+#                 processor (10-platform deploy_agent_edge_processor = true): 20-apps
+#                 refuses the plan otherwise, because the route would serve every tool.
+#                 Default false (the chart's HTTPRoute, the whole surface).
 # ---------------------------------------------------------------------------
 applications:
   # asrs-control: the WCS AS/RS controller (Generic, plan WCS-02) -- rack
