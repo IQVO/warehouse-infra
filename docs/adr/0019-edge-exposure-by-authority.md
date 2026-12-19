@@ -1,10 +1,12 @@
-# ADR 0018: The Agent Router exposes of each MCP server only the tools that need no confirmation
+# ADR 0019: The Agent Router exposes of each MCP server only the tools that need no confirmation
 
 ## Status
 
 Proposed (2026-12-06). Decides the mechanism of phase 3 of the Agentic coordination model
 (warehouse-docs `docs/architecture/agentic-coordination.md`, "Edge exposure"); the generator half
-landed there as PR #214 (`docs/architecture/agent-edge-policy.json`). Amends ADR 0015 decision 3
+landed there as PR #214 (`docs/architecture/agent-edge-policy.json`). Not implemented yet (2026-12-18): no `MCPRoute` or `GatewayConfig` exists, and the pilot
+context yard-management has `mcp.enabled: false` since #196 (capacity), so the pilot needs it back on or another
+context. Amends ADR 0015 decision 3
 for the MCP routes: an MCP server's public route becomes an `MCPRoute`, not an `HTTPRoute`.
 
 ## Context

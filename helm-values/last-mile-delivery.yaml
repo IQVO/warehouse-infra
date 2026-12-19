@@ -66,7 +66,7 @@ image:
   repository: warehouse/last-mile-delivery
 
 # Read-only MCP server (cmd/mcp), Service last-mile-delivery-mcp:8090:
-# Kong exposure /api/mcp/last-mile-delivery, prefix rewritten to /mcp
+# Agent Router exposure /api/mcp/last-mile-delivery, prefix rewritten to /mcp
 # (the chart's mcp-route.yaml). The route's parentRefs come from
 # _platform.yaml exactly like the OLTP route above.
 mcp:

@@ -69,7 +69,7 @@ image:
   repository: warehouse/customer-ordering
 
 # Read-only MCP server (cmd/mcp), Service customer-ordering-mcp:8090:
-# Kong exposure /api/mcp/customer-ordering, prefix rewritten to /mcp
+# Agent Router exposure /api/mcp/customer-ordering, prefix rewritten to /mcp
 # (the chart's mcp-route.yaml). The route's parentRefs come from
 # _platform.yaml exactly like the OLTP route above.
 mcp:

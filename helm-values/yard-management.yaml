@@ -49,7 +49,7 @@
 # before the first sync.
 #
 # Optional components (all switched on below):
-#   - MCP server (cmd/mcp, ADR 0007): mcp.enabled plus the Kong route
+#   - MCP server (cmd/mcp, ADR 0007): mcp.enabled plus the Agent Router route
 #     /api/mcp/yard-management.
 #   - Outbox relay (cmd/relay): required, not optional -- cmd/api and cmd/mcp
 #     only enqueue, so without it no event leaves the service. The chart turns
@@ -116,7 +116,7 @@ kongPlugins:
   prometheus:
     enabled: true
 
-# Read-only MCP server (cmd/mcp), Service yard-management-mcp:8090: Kong
+# Read-only MCP server (cmd/mcp), Service yard-management-mcp:8090: Agent Router
 # exposure /api/mcp/yard-management, prefix rewritten to /mcp (the chart's
 # mcp-route.yaml). No auth (the in-cluster ClusterIP boundary is the access
 # control). The route's parentRefs come from _platform.yaml.

@@ -84,7 +84,7 @@ image:
   repository: warehouse/shipping-and-tracking
 
 # Read-only MCP server (cmd/mcp), Service shipping-and-tracking-mcp:8090:
-# Kong exposure /api/mcp/shipping-and-tracking, prefix rewritten to /mcp
+# Agent Router exposure /api/mcp/shipping-and-tracking, prefix rewritten to /mcp
 # (the chart's mcp-route.yaml). The route's parentRefs come from
 # _platform.yaml exactly like the OLTP route above.
 mcp:

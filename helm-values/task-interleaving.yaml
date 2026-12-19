@@ -32,7 +32,7 @@
 #
 # Optional components (all switched on below):
 #   - MCP server (cmd/mcp, task-interleaving ADR 0007): mcp.enabled plus the
-#     Kong route /api/mcp/task-interleaving (mcp.route).
+#     Agent Router route /api/mcp/task-interleaving (mcp.route).
 #   - Analytics read side (ADR 0008): ti-projector (the only writer of the
 #     SEPARATE task_interleaving_analytics database, fed by
 #     warehouse.task-interleaving.analytics) and ti-reports (read-only, Service

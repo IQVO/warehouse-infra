@@ -141,7 +141,7 @@ kongPlugins:
     enabled: true
 mcp:
   enabled: true
-  # Kong exposure of the MCP server (the chart's mcp-route.yaml): host path
+  # Agent Router exposure of the MCP server (the chart's mcp-route.yaml): host path
   # /api/mcp/exception-management rewritten to the SDK's /mcp endpoint.
   route:
     enabled: true

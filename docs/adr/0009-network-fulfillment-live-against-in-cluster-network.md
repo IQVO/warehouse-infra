@@ -9,6 +9,9 @@ a decision recorded only in that comment and in the header of `terraform/10-plat
 [ADR 0005](0005-database-provisioning-by-jobs.md) and [ADR 0004](0004-one-application-registry.md): the ten
 retail-network applications are registry entries like any other.
 
+Implementation note (2026-12-18): the flip pull request merged (commit 85babb8) and `helm-values/network-fulfillment.yaml`
+sets `networkMode: live`. The owner's acceptance is not recorded here, so the status stays Proposed until it is.
+
 ## Context
 
 `network-fulfillment` is the fleet's anti-corruption layer to a retail network. Its values file kept it in

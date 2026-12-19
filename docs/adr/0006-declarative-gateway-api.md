@@ -3,7 +3,12 @@
 ## Status
 
 Accepted (2026-10-18). Implements [ADR 0002](0002-application-delivery-boundary.md)
-D5 (phase 5) and chooses between the two mechanisms D5 named.
+D5 (phase 5) and chooses between the two mechanisms D5 named. Decision 2 (the
+vendored CRD bundle) and the CRD resources of decision 1 are superseded by
+[ADR 0011](0011-deploy-to-an-existing-k3s-from-ghcr.md) decision 4: k3s ships
+the Gateway API CRDs, so `manage_gateway_api_crds` is gone and
+`terraform/gateway-api/` is deleted. The `GatewayClass` and `Gateway` stay
+`kubectl_manifest` resources.
 
 ## Context
 

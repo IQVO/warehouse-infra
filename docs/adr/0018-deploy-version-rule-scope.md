@@ -5,6 +5,10 @@
 Accepted (2026-12-06). Closes issue #322. Refines the standing rule "every deploy uses a version that
 exists as a release or tag on GitHub" (ADR 0011).
 
+Correction (2026-12-18): decision 3 says `.terraform.lock.hcl` pins the provider versions. The lock files are
+gitignored and not committed (`.gitignore`), so providers are bounded only by the `~>` constraints in each layer's
+`versions.tf` until the lock files are committed.
+
 ## Context
 
 The 2026-12-05 platform apply (ADR 0016: istiod and Kiali) ran from develop commit `c27a3fd`, which has
