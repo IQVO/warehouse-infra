@@ -62,7 +62,7 @@ CHARTS := \
 	../customer-returns/charts/customer-returns \
 	../iqvo-assets-control/charts/iqvo-assets-control
 
-.PHONY: help tf-fmt-check tf-validate helm-lint shellcheck chart-selector-check observability-check alert-rules-check seed-scripts-test mcp-conformance-test seed-network seed-network-dry-run seed-network-verify seed-network-translation seed-network-translation-check check check-all
+.PHONY: help tf-fmt-check tf-validate helm-lint shellcheck chart-selector-check observability-check alert-rules-check seed-scripts-test mcp-conformance-test edge-policy-check edge-policy-drift seed-network seed-network-dry-run seed-network-verify seed-network-translation seed-network-translation-check check check-all
 
 help:
 	@echo "warehouse-infra — local quality gate (no CI workflow yet; this IS the gate)"
@@ -87,6 +87,8 @@ help:
 	@echo "                  services they call (scripts/test_seed_*.py; no cluster needed)"
 	@echo "  mcp-conformance-test  unit tests of the MCP 2026-07-28 conformance probe against fakes"
 	@echo "                  (scripts/test_mcp_conformance.py; the probe runs on a cluster only with MCP_CONFORMANCE=1)"
+	@echo "  edge-policy-check  terraform/agent-edge-policy.json is well formed; every mcp_edge_policy app has a route (ADR 0019)"
+	@echo "  edge-policy-drift  the same, and the pin equals warehouse-docs main (needs gh)"
 	@echo "  seed-network    WRITES to the cluster: seed the retail network (vendor V-WS, node site-1,"
 	@echo "                  topology, waves, catalogue, stock) through Kong; idempotent. Owner-run,"
 	@echo "                  NOT part of check (scripts/README-retail-network-seed.md)"
@@ -200,6 +202,16 @@ mcp-conformance-test:
 	python3 -m py_compile scripts/mcp-conformance-2026-07-28.py
 	python3 scripts/test_mcp_conformance.py
 
+# Edge exposure by authority (ADR 0019): the pinned copy of warehouse-docs' agent-edge-policy.json is well formed and
+# every application with `mcp_edge_policy: true` has a non-empty route. Offline.
+edge-policy-check:
+	python3 scripts/check-agent-edge-policy.py
+
+# The same, plus a comparison with warehouse-docs main (needs `gh`). Owner-run: a tool that became L3 leaves the edge at
+# the next refresh (`python3 scripts/check-agent-edge-policy.py --refresh <producer copy>`), not at the next infra edit.
+edge-policy-drift:
+	python3 scripts/check-agent-edge-policy.py --fetch
+
 # The retail-network seed (scripts/seed-retail-network.py). seed-network WRITES to the
 # live cluster through Kong (override the base with RETAIL_NETWORK_BASE_URL); it is
 # idempotent and NOT part of `check`. Run the dry run first.
@@ -224,7 +236,7 @@ seed-network-translation-check:
 	python3 scripts/seed-retail-network.py --check-translation helm-values/network-fulfillment.yaml
 
 # The fast self-correction loop: run this after every change, before committing.
-check: tf-fmt-check tf-validate helm-lint shellcheck chart-selector-check observability-check alert-rules-check seed-scripts-test mcp-conformance-test
+check: tf-fmt-check tf-validate helm-lint shellcheck chart-selector-check observability-check alert-rules-check seed-scripts-test mcp-conformance-test edge-policy-check
 
 # No deeper local gate exists yet — see the help text above for the
 # cluster-dependent scripts that are NOT part of this target.

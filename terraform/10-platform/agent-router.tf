@@ -123,7 +123,7 @@ resource "helm_release" "agent_router_crds" {
 }
 
 resource "helm_release" "agent_router" {
-  depends_on = [helm_release.envoy_gateway, helm_release.agent_router_crds]
+  depends_on = [helm_release.envoy_gateway, helm_release.agent_router_crds, kubernetes_secret.agent_router_mcp_session]
 
   name       = "aieg"
   repository = "oci://docker.io/envoyproxy"
@@ -131,8 +131,78 @@ resource "helm_release" "agent_router" {
   version    = var.agent_router_chart_version
   namespace  = var.agent_router_namespace
 
+  # ADR 0019 decision 4: the MCP session key is derived from a seed Terraform owns (below), not from the seed the chart
+  # would generate on install. Changing the seed ends open MCP sessions, which the stateless 2026-07-28 handshake does not use.
+  values = var.deploy_agent_edge_processor ? [yamlencode({
+    controller = { mcp = { sessionEncryption = { existingSecret = local.agent_router_mcp_session_secret } } }
+  })] : []
+
   timeout = 600
   wait    = true
+}
+
+# ---------------------------------------------------------------------------
+# Edge exposure by authority (ADR 0019): the pieces an MCPRoute needs on the Agent Router.
+#
+#  - The seed: a Secret in the controller's namespace holding the key `seed` (the chart's `existingSecret` contract).
+#    Never in git: random_password lives in state only.
+#  - The GatewayConfig, in the GATEWAY's namespace (it must sit next to the Gateway that references it), deploys the
+#    external processor alongside the Gateway's proxy. The processor does the tool filtering; without it an MCPRoute
+#    is not enforced and its `toolSelector` is decoration. Requests are small: the cluster is pod- and CPU-capped.
+#  - The Gateway below names the GatewayConfig by annotation (aigateway.envoyproxy.io/gateway-config).
+#
+# All of it is behind var.deploy_agent_edge_processor (default false). 20-apps refuses an application with
+# `mcp_edge_policy: true` while the platform output `agent_edge_processor` is "disabled".
+# ---------------------------------------------------------------------------
+
+locals {
+  agent_router_mcp_session_secret = "agent-router-mcp-session-seed"
+  agent_router_gateway_config     = "agent-router-edge"
+}
+
+resource "random_password" "agent_router_mcp_session_seed" {
+  count = var.deploy_agent_edge_processor ? 1 : 0
+
+  length  = 48
+  special = false
+}
+
+resource "kubernetes_secret" "agent_router_mcp_session" {
+  count      = var.deploy_agent_edge_processor ? 1 : 0
+  depends_on = [kubernetes_namespace.agent_router]
+
+  metadata {
+    name      = local.agent_router_mcp_session_secret
+    namespace = var.agent_router_namespace
+  }
+
+  data = {
+    seed = random_password.agent_router_mcp_session_seed[0].result
+  }
+}
+
+resource "kubectl_manifest" "agent_router_gateway_config" {
+  count      = var.deploy_agent_edge_processor ? 1 : 0
+  depends_on = [helm_release.agent_router_crds, helm_release.agent_router]
+
+  yaml_body = yamlencode({
+    apiVersion = "aigateway.envoyproxy.io/v1alpha1"
+    kind       = "GatewayConfig"
+    metadata = {
+      name      = local.agent_router_gateway_config
+      namespace = var.envoy_gateway_namespace
+    }
+    spec = {
+      extProc = {
+        kubernetes = {
+          resources = {
+            requests = { cpu = "25m", memory = "64Mi" }
+            limits   = { memory = "256Mi" }
+          }
+        }
+      }
+    }
+  })
 }
 
 # ---------------------------------------------------------------------------
@@ -208,7 +278,7 @@ resource "kubectl_manifest" "agent_router_gateway_class" {
 }
 
 resource "kubectl_manifest" "agent_router_gateway" {
-  depends_on = [kubectl_manifest.agent_router_gateway_class]
+  depends_on = [kubectl_manifest.agent_router_gateway_class, kubectl_manifest.agent_router_gateway_config]
 
   # Every MCP and A2A route attaches to the parentRefs in
   # helm-values/_platform.yaml (ADR 0014 for A2A, ADR 0015 for MCP): they must
@@ -229,10 +299,12 @@ resource "kubectl_manifest" "agent_router_gateway" {
   yaml_body = yamlencode({
     apiVersion = "gateway.networking.k8s.io/v1"
     kind       = "Gateway"
-    metadata = {
+    metadata = merge({
       name      = "agent-router"
       namespace = var.envoy_gateway_namespace
-    }
+      }, var.deploy_agent_edge_processor ? {
+      annotations = { "aigateway.envoyproxy.io/gateway-config" = local.agent_router_gateway_config }
+    } : {})
     spec = {
       gatewayClassName = kubectl_manifest.agent_router_gateway_class.name
       listeners = [{

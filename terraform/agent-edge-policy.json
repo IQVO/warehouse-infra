@@ -1,0 +1,487 @@
+{
+  "version": 1,
+  "generatedFrom": "agent-capability-graph.json",
+  "mechanism": "MCPRoute toolSelector.include",
+  "routes": {
+    "amr-fleet-control": {
+      "path": "/api/mcp/amr-fleet-control",
+      "include": [
+        "get_area_closure",
+        "get_fleet",
+        "get_leg",
+        "get_robot",
+        "list_area_closures",
+        "list_open_legs"
+      ]
+    },
+    "asrs-control": {
+      "path": "/api/mcp/asrs-control",
+      "include": [
+        "get_asrs_capacity",
+        "get_asrs_state",
+        "get_storage_job",
+        "list_asrs",
+        "list_storage_jobs"
+      ]
+    },
+    "checkout": {
+      "path": "/api/mcp/checkout",
+      "include": [
+        "get_checkout_session"
+      ]
+    },
+    "customer-ordering": {
+      "path": "/api/mcp/customer-ordering",
+      "include": [
+        "get_order",
+        "get_order_tracking",
+        "get_ship_to"
+      ]
+    },
+    "customer-payments": {
+      "path": "/api/mcp/customer-payments",
+      "include": [
+        "get_payment_authorization",
+        "get_refund",
+        "list_payment_authorizations",
+        "list_refunds"
+      ]
+    },
+    "customer-returns": {
+      "path": "/api/mcp/customer-returns",
+      "include": [
+        "get_return_authorization",
+        "list_return_authorizations"
+      ]
+    },
+    "delivery-promise": {
+      "path": "/api/mcp/delivery-promise",
+      "include": [
+        "estimate_delivery",
+        "get_current_policy",
+        "get_delivery_offer",
+        "get_promise",
+        "list_promise_books",
+        "list_promises_by_order"
+      ]
+    },
+    "dock-scheduling": {
+      "path": "/api/mcp/dock-scheduling",
+      "include": [
+        "get_appointment",
+        "get_carrier",
+        "get_dock_briefing",
+        "get_dock_calendar",
+        "get_door_availability",
+        "list_appointments",
+        "list_at_risk_appointments",
+        "list_carriers",
+        "propose_late_arrival_actions",
+        "propose_reschedule_plan"
+      ]
+    },
+    "equipment-emulator": {
+      "path": "/api/mcp/equipment-emulator",
+      "include": [
+        "explain_robot",
+        "get_asrs",
+        "get_clock",
+        "get_robot",
+        "get_scenario_result",
+        "list_faults",
+        "list_robots",
+        "list_scenarios"
+      ]
+    },
+    "exception-management": {
+      "path": "/api/mcp/exception-management",
+      "include": [
+        "get_exception",
+        "get_exception_policies",
+        "get_sla_report",
+        "list_open_exceptions"
+      ]
+    },
+    "facility-layout": {
+      "path": "/api/mcp/facility-layout",
+      "include": [
+        "estimate_travel_distance",
+        "get_site_layout",
+        "get_zone_grid",
+        "get_zone_travel_graph",
+        "list_functional_locations",
+        "list_sites"
+      ]
+    },
+    "fulfillment-execution": {
+      "path": "/api/mcp/fulfillment-execution",
+      "include": [
+        "diagnose_stuck_tasks",
+        "find_claimable_work",
+        "get_queue_status",
+        "get_work_batch"
+      ]
+    },
+    "inbound-receiving": {
+      "path": "/api/mcp/inbound-receiving",
+      "include": [
+        "get_appointment",
+        "get_asn",
+        "get_receipt",
+        "list_appointments",
+        "list_asns",
+        "list_docks",
+        "list_receipts"
+      ]
+    },
+    "inventory-storage": {
+      "path": "/api/mcp/inventory-storage",
+      "include": [
+        "check_availability",
+        "get_bin_occupancy",
+        "get_container",
+        "get_relocation",
+        "list_held_stock"
+      ]
+    },
+    "iqvo-assets-control": {
+      "path": "/api/mcp/iqvo-assets-control",
+      "include": [
+        "diff_snapshots",
+        "find_capability",
+        "find_consumers",
+        "find_path",
+        "find_producers",
+        "get_briefing",
+        "get_container",
+        "get_context_map",
+        "get_flow",
+        "get_graph_summary",
+        "get_impact",
+        "get_integration_options",
+        "get_journey",
+        "get_message",
+        "get_resource",
+        "get_resources",
+        "get_service",
+        "get_specification",
+        "get_system",
+        "list_agent_surfaces",
+        "list_channels",
+        "list_containers",
+        "list_domains",
+        "list_findings",
+        "list_journeys",
+        "list_related",
+        "list_resources",
+        "list_specifications",
+        "list_systems",
+        "search"
+      ]
+    },
+    "labor-performance": {
+      "path": "/api/mcp/labor-performance",
+      "include": [
+        "get_associate_scorecard",
+        "get_labor_standard",
+        "get_task_type_performance",
+        "get_task_type_utilization"
+      ]
+    },
+    "last-mile-delivery": {
+      "path": "/api/mcp/last-mile-delivery",
+      "include": [
+        "get_route",
+        "get_wave_stops",
+        "list_waves"
+      ]
+    },
+    "linehaul-transportation": {
+      "path": "/api/mcp/linehaul-transportation",
+      "include": [
+        "get_departure",
+        "list_departures"
+      ]
+    },
+    "material-flow-control": {
+      "path": "/api/mcp/material-flow-control",
+      "include": [
+        "get_container_track",
+        "get_station",
+        "get_transport",
+        "list_equipment_units",
+        "list_subsystems"
+      ]
+    },
+    "network-fulfillment": {
+      "path": "/api/mcp/network-fulfillment",
+      "include": [
+        "get_acknowledgement_report",
+        "get_network_order",
+        "list_capability_offers",
+        "list_network_orders"
+      ]
+    },
+    "network-inventory-planning": {
+      "path": "/api/mcp/network-inventory-planning",
+      "include": [
+        "find_stuck_transfers",
+        "get_transfer",
+        "list_transfers",
+        "simulate_transfer_options"
+      ]
+    },
+    "node-performance": {
+      "path": "/api/mcp/node-performance",
+      "include": [
+        "get_scorecard",
+        "list_scorecards_by_grade"
+      ]
+    },
+    "node-topology": {
+      "path": "/api/mcp/node-topology",
+      "include": [
+        "get_node",
+        "get_region",
+        "list_lanes",
+        "list_nodes",
+        "list_regions",
+        "resolve_service_area"
+      ]
+    },
+    "offer-availability": {
+      "path": "/api/mcp/offer-availability",
+      "include": [
+        "browse_catalog",
+        "get_catalog_item",
+        "get_inventory_feed",
+        "list_listings"
+      ]
+    },
+    "order-management": {
+      "path": "/api/mcp/order-management",
+      "include": [
+        "get_order",
+        "get_promise_health"
+      ]
+    },
+    "order-sourcing": {
+      "path": "/api/mcp/order-sourcing",
+      "include": [
+        "get_assignment",
+        "list_assignments"
+      ]
+    },
+    "outbound-shipping": {
+      "path": "/api/mcp/outbound-shipping",
+      "include": [
+        "audit_load",
+        "get_bill_of_lading",
+        "get_closure_checklist",
+        "get_load",
+        "list_loads",
+        "loads_at_risk",
+        "missed_loads"
+      ]
+    },
+    "payment-provider-simulator": {
+      "path": "/api/mcp/payment-provider-simulator",
+      "include": [
+        "explain_payment",
+        "list_scenarios"
+      ]
+    },
+    "pick-face-replenishment": {
+      "path": "/api/mcp/pick-face-replenishment",
+      "include": [
+        "get_policy",
+        "get_replenishment",
+        "list_pick_faces",
+        "list_policies",
+        "list_replenishments"
+      ]
+    },
+    "pricing": {
+      "path": "/api/mcp/pricing",
+      "include": [
+        "get_item_price",
+        "get_price_quote"
+      ]
+    },
+    "process-path-management": {
+      "path": "/api/mcp/process-path-management",
+      "include": [
+        "get_catalogue_growth_report",
+        "get_cpt_schedule",
+        "get_process_path",
+        "list_process_paths"
+      ]
+    },
+    "product-content": {
+      "path": "/api/mcp/product-content",
+      "include": [
+        "get_product_content",
+        "list_categories"
+      ]
+    },
+    "product-discovery": {
+      "path": "/api/mcp/product-discovery",
+      "include": [
+        "get_product",
+        "search_products"
+      ]
+    },
+    "product-master": {
+      "path": "/api/mcp/product-master",
+      "include": [
+        "get_pack_levels",
+        "get_physical_profile",
+        "get_product",
+        "get_product_classification",
+        "list_products",
+        "resolve_gtin"
+      ]
+    },
+    "returns-processing": {
+      "path": "/api/mcp/returns-processing",
+      "include": [
+        "get_disposition_policy",
+        "get_return",
+        "list_returns_by_order"
+      ]
+    },
+    "seller-inbound": {
+      "path": "/api/mcp/seller-inbound",
+      "include": [
+        "get_inbound_plan",
+        "get_inbound_shipment",
+        "get_placement_plan",
+        "get_seller_scorecard",
+        "get_shipment_labels",
+        "list_placement_plans"
+      ]
+    },
+    "shipping-and-tracking": {
+      "path": "/api/mcp/shipping-and-tracking",
+      "include": [
+        "get_journey"
+      ]
+    },
+    "shopping-cart": {
+      "path": "/api/mcp/shopping-cart",
+      "include": [
+        "get_cart",
+        "list_shopper_carts"
+      ]
+    },
+    "slotting-optimization": {
+      "path": "/api/mcp/slotting-optimization",
+      "include": [
+        "get_forward_slots",
+        "get_sku_velocity",
+        "get_slot_plan",
+        "list_slot_plans"
+      ]
+    },
+    "storefront-bff": {
+      "path": "/api/mcp/storefront-bff",
+      "include": [
+        "get_cart",
+        "get_order_status",
+        "get_product",
+        "rank_delivery_options",
+        "search_catalog",
+        "suggest_reorder"
+      ]
+    },
+    "task-interleaving": {
+      "path": "/api/mcp/task-interleaving",
+      "include": [
+        "get_hint",
+        "get_site_policy",
+        "get_station",
+        "list_hints"
+      ]
+    },
+    "vendor-connectivity": {
+      "path": "/api/mcp/vendor-connectivity",
+      "include": [
+        "get_inbound_shipment",
+        "get_node_scorecard",
+        "get_purchase_order",
+        "get_transaction",
+        "get_vendor",
+        "get_vendor_node",
+        "list_vendor_nodes",
+        "poll_inbound_shipments",
+        "poll_purchase_orders"
+      ]
+    },
+    "warehouse-ops-agent": {
+      "path": "/api/mcp/warehouse-ops-agent",
+      "include": [
+        "detect_stranded_reservation",
+        "explain_network_imbalance",
+        "explain_travel_factor",
+        "find_master_data_gaps",
+        "get_daily_brief",
+        "get_flow_balance_exception",
+        "get_inbound_outlook",
+        "get_network_node_outlook",
+        "get_network_order_outlook",
+        "get_transfer_status",
+        "get_yard_dock_brief",
+        "labor_reallocation_outlook",
+        "list_open_exceptions",
+        "propose_reschedule_appointment",
+        "triage_stuck_transfers"
+      ]
+    },
+    "warehouse-planning": {
+      "path": "/api/mcp/warehouse-planning",
+      "include": [
+        "get_capacity_plan",
+        "get_capacity_plan_variance",
+        "get_effective_process_capacity",
+        "get_expected_demand",
+        "get_inbound_demand",
+        "get_process_path_capacity",
+        "get_storage_capacity",
+        "list_station_standards"
+      ]
+    },
+    "wes-work-planning": {
+      "path": "/api/mcp/wes-work-planning",
+      "include": [
+        "peek_backlog_telemetry",
+        "peek_rebalance_recommendation"
+      ]
+    },
+    "workforce-management": {
+      "path": "/api/mcp/workforce-management",
+      "include": [
+        "get_staffing_gap",
+        "propose_path_heads"
+      ]
+    },
+    "yard-management": {
+      "path": "/api/mcp/yard-management",
+      "include": [
+        "check_time_on_site",
+        "get_inspection",
+        "get_trailer",
+        "get_visit",
+        "get_yard_board",
+        "get_yard_dwell_report",
+        "get_yard_policy",
+        "list_gate_record_gaps",
+        "list_moves",
+        "list_trailer_inspections",
+        "list_trailers",
+        "list_visits",
+        "propose_pickup_plan",
+        "recommend_next_door"
+      ]
+    }
+  }
+}

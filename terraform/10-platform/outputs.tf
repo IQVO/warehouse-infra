@@ -36,6 +36,10 @@ output "platform" {
 
     gateway_ready = local.gateway_ready
 
+    # "disabled", or the uid of the GatewayConfig the agent-router Gateway references (ADR 0019). 20-apps refuses an
+    # application whose public MCP route is an MCPRoute while this is "disabled": the route would not be enforced.
+    agent_edge_processor = var.deploy_agent_edge_processor ? kubectl_manifest.agent_router_gateway_config[0].uid : "disabled"
+
     # The applications that have a frontend image next to their API (apps.yaml
     # frontend_remote, or web_path for a standalone UI); their tags come from
     # the lock file (ADR 0011).

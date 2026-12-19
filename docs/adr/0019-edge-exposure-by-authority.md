@@ -2,12 +2,12 @@
 
 ## Status
 
-Proposed (2026-12-06). Decides the mechanism of phase 3 of the Agentic coordination model
-(warehouse-docs `docs/architecture/agentic-coordination.md`, "Edge exposure"); the generator half
-landed there as PR #214 (`docs/architecture/agent-edge-policy.json`). Not implemented yet (2026-12-18): no `MCPRoute` or `GatewayConfig` exists, and the pilot
-context yard-management has `mcp.enabled: false` since #196 (capacity), so the pilot needs it back on or another
-context. Amends ADR 0015 decision 3
-for the MCP routes: an MCP server's public route becomes an `MCPRoute`, not an `HTTPRoute`.
+Accepted (2026-12-18, by the owner). Proposed 2026-12-06. Decides the mechanism of phase 3 of the Agentic coordination
+model (warehouse-docs `docs/architecture/agentic-coordination.md`, "Edge exposure"); the generator half landed there as
+PR #214 (`docs/architecture/agent-edge-policy.json`). Amends ADR 0015 decision 3 for the MCP routes: an MCP server's public
+route becomes an `MCPRoute`, not an `HTTPRoute`.
+
+The code is merged and switched OFF. Nothing changes on the cluster until the owner applies it; see "Implementation state".
 
 ## Context
 
@@ -36,15 +36,16 @@ Verified from the pinned charts, not from memory:
   wired for the controller (`agent-router.tf`).
 
 The generated policy is the allowlist: `agent-edge-policy.json` holds, per MCP server, the public
-path and the tools whose confirmation is `none` (166 tools over 40 servers on 2026-12-05); L3, L4
+path and the tools whose confirmation is `none` (245 tools over 47 servers on 2026-12-18; 166 over 40 on 2026-12-05); L3, L4
 and unclassified tools are absent from it.
 
 ## Decision
 
 1. One `MCPRoute` per context on the `agent-router` Gateway, public path unchanged
    (`/api/mcp/<context>`), one `backendRefs` entry to the context's `<ctx>-mcp` Service, and a
-   `toolSelector.include` equal to the server's list in `agent-edge-policy.json`. An empty list
-   exposes nothing. No `securityPolicy` is set: endpoints stay unauthenticated (the 2026-09-11
+   `toolSelector.include` equal to the server's list in `agent-edge-policy.json`. An application with an empty list gets no public MCP route at all: an empty `toolSelector.include` is not
+   verified to mean "nothing" (a selector with no include may mean "no filter"), so the chart refuses to render an
+   `MCPRoute` without one. No `securityPolicy` is set: endpoints stay unauthenticated (the 2026-09-11
    revert stands).
 2. A `GatewayConfig` with the external processor is added in the `agent_router` layer and the
    `agent-router` Gateway references it by annotation, so the processor is deployed alongside the
@@ -52,8 +53,8 @@ and unclassified tools are absent from it.
    A2A included; the pilot (decision 5) proves that A2A traffic is unchanged before any MCP route
    moves.
 3. An `MCPRoute` replaces the chart's MCP `HTTPRoute` for the same path: the chart's `mcp-route.yaml`
-   renders an `MCPRoute` when the platform anchor says so, so no context ever has two routes for
-   one path. The allowlist is NOT hand-written in a chart: infra renders it from the committed
+   renders an `MCPRoute` when `mcp.route.type` is `MCPRoute` (default `HTTPRoute`), so no context ever has two routes for
+   one path. warehouse-infra sets the type per application (`mcp_edge_policy: true` in `terraform/apps.yaml`), not a platform anchor. The allowlist is NOT hand-written in a chart: infra renders it from the committed
    `agent-edge-policy.json` (pinned copy, refreshed like any producer contract) the way
    `_platform.yaml` supplies the anchors fleet-wide.
 4. MCP session encryption gets a real seed (a Kubernetes Secret the Terraform layer creates,
@@ -80,3 +81,27 @@ and unclassified tools are absent from it.
   ADR 0015.
 - `agent-edge-policy.json` becomes a producer contract of warehouse-infra: a pinned copy with a
   drift check, like the pinned specs in the consumer repositories.
+
+## Implementation state (2026-12-18)
+
+Built and merged, all inert until switched on:
+
+- Chart: yard-management `mcp.route.type` (`HTTPRoute` default, `MCPRoute`), fail-closed on an empty allowlist (render tests,
+  shown red without the guard). The other contexts' charts get the same template in step (d).
+- `terraform/10-platform`: `deploy_agent_edge_processor` (default false) creates the `GatewayConfig` `agent-router-edge` in the
+  Gateway's namespace, the annotation `aigateway.envoyproxy.io/gateway-config` on the `agent-router` Gateway, and a Terraform-owned
+  session seed Secret (`controller.mcp.sessionEncryption.existingSecret`). Output `agent_edge_processor` is "disabled" or the uid.
+- `terraform/20-apps`: `mcp_edge_policy: true` in `apps.yaml` renders `mcp.route.{type,toolSelector.include,enabled}` from the pinned
+  `terraform/agent-edge-policy.json`; a `terraform_data` guard fails the plan when the processor is disabled, or the pin has no route.
+- `scripts/check-agent-edge-policy.py` (`make edge-policy-check`, in CI; `make edge-policy-drift` compares with warehouse-docs main).
+- The conformance probe grows `--edge-policy FILE [--full-base URL]` (step c): only allowlisted tools, no L3/L4, a call of a hidden tool refused.
+
+Not done, and why: nothing has been applied (the k3s VM was stopped), so A2A through the processor, the stateless handshake through
+an `MCPRoute` and the pod headroom for the pilot are UNMEASURED. yard-management's MCP server is still off (`mcp.enabled: false`
+since #196, capacity). To run the pilot, in order, each step its own apply:
+
+1. `deploy_agent_edge_processor = true` in 10-platform; apply; run the probe against A2A and the existing MCP routes: unchanged.
+2. yard-management `mcp.enabled: true` (check node pod headroom first), apply 20-apps for it; probe it.
+3. `mcp_edge_policy: true` on yard-management; apply 20-apps for it; run
+   `scripts/mcp-conformance-2026-07-28.py --base http://localhost:8010/api/mcp --edge-policy terraform/agent-edge-policy.json --full-base <port-forward of the -mcp Services>`.
+4. Step (d), the rest of the fleet, only after step 3 is clean. Rollback of one context: unset its flag and apply.

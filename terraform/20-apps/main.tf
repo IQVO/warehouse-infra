@@ -113,7 +113,24 @@ locals {
     }
   }
 
-  helm_values = local.app_name == "warehouse-ops-agent" ? local.ops_agent_terraform_values : {}
+  # Edge exposure by authority (ADR 0019). An application with `mcp_edge_policy: true` in apps.yaml has its public
+  # MCP route rendered as an MCPRoute whose toolSelector.include is its list in the pinned copy of warehouse-docs'
+  # agent-edge-policy.json (terraform/agent-edge-policy.json, scripts/check-agent-edge-policy.py keeps it honest).
+  # Terraform owns this, not the application's value file: the allowlist is generated from the catalogue, so a tool that
+  # becomes L3 leaves the edge at the next policy refresh without an edit to helm-values/. An application with nothing
+  # to expose gets no public MCP route at all, never an MCPRoute with an empty list.
+  edge_policy  = jsondecode(file("${path.module}/../agent-edge-policy.json")).routes
+  edge_on      = try(local.a.mcp_edge_policy, false)
+  edge_include = try(local.edge_policy[local.app_name].include, [])
+  edge_values = local.edge_on ? {
+    mcp = { route = {
+      enabled      = length(local.edge_include) > 0
+      type         = "MCPRoute"
+      toolSelector = { include = local.edge_include }
+    } }
+  } : {}
+
+  helm_values = merge(local.app_name == "warehouse-ops-agent" ? local.ops_agent_terraform_values : {}, local.edge_values)
 
   # The tags come from the lock file (ADR 0011), never from the checkouts.
   # Absent app = not published yet: the precondition on the module's registry
@@ -148,8 +165,25 @@ resource "random_password" "shipping_and_tracking_stop_key_secret" {
   special = false
 }
 
+# An MCPRoute is enforced only by the external processor of a Gateway that carries a GatewayConfig (10-platform,
+# agent-router.tf). On a platform without it the route would still serve, and serve every tool: the filter would be
+# decoration. So the plan fails here instead (ADR 0019). A terraform_data, not a `check`: a check only warns.
+resource "terraform_data" "agent_edge_guard" {
+  lifecycle {
+    precondition {
+      condition     = !local.edge_on || try(local.platform.agent_edge_processor, "disabled") != "disabled"
+      error_message = "${local.app_name} has mcp_edge_policy: true, but the platform has no Agent Router external processor (10-platform deploy_agent_edge_processor = false): its MCPRoute would expose every tool. Apply 10-platform with deploy_agent_edge_processor = true first (ADR 0019)."
+    }
+    precondition {
+      condition     = !local.edge_on || contains(keys(local.edge_policy), local.app_name)
+      error_message = "${local.app_name} has mcp_edge_policy: true but terraform/agent-edge-policy.json has no route for it: refresh the pinned copy (scripts/check-agent-edge-policy.py)."
+    }
+  }
+}
+
 module "application" {
-  source = "../modules/application"
+  source     = "../modules/application"
+  depends_on = [terraform_data.agent_edge_guard]
 
   name   = local.app_name
   deploy = local.deploy

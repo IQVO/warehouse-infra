@@ -228,6 +228,54 @@ def check_authority(tools: list[dict[str, Any]] | None, require: bool) -> dict[s
             "missing": missing, "invalid": invalid}
 
 
+def load_edge_policy(path: Path) -> dict[str, list[str]]:
+    """context -> allowlist, from the pinned agent-edge-policy.json (infra ADR 0019)."""
+    try:
+        routes = json.loads(path.read_text())["routes"]
+        return {name: list(entry["include"]) for name, entry in routes.items()}
+    except (OSError, ValueError, KeyError, TypeError) as error:
+        raise SystemExit(f"cannot read the edge policy {path}: {error}") from None
+
+
+def _fingerprint(reply: Reply) -> tuple[Any, ...]:
+    err = reply.error
+    return (reply.status, err.get("code") if err else None, err.get("message") if err else None,
+            reply.result is not None)
+
+
+def check_edge(url: str, tools: list[dict[str, Any]] | None, include: list[str] | None,
+               full_url: str | None, name: str, timeout: float) -> dict[str, str]:
+    """ADR 0019 step (c): the edge lists only the allowlist and refuses a call of a tool it hides."""
+    if tools is None:
+        return {"status": SKIP, "detail": "tools/list failed"}
+    if include is None:
+        return {"status": FAIL, "detail": f"{name} has no entry in the edge policy"}
+    allowed = set(include)
+    listed = {str(t.get("name")) for t in tools}
+    writes = {str(t.get("name")) for t in tools
+              if isinstance(t.get("_meta"), dict) and t["_meta"].get(AUTHORITY_KEY) in ("L3", "L4")}
+    bad = sorted((listed - allowed) | writes)
+    if bad:
+        return {"status": FAIL, "detail": f"the edge offers {len(bad)} tool(s) outside the allowlist: "
+                f"{', '.join(bad[:5])}{' ...' if len(bad) > 5 else ''}"}
+    if full_url is None:
+        return {"status": PASS, "detail": f"{len(listed)} listed, all in the allowlist; call check skipped (no --full-base)"}
+    full_check, full_tools = check_tools(full_url, timeout)
+    if full_tools is None:
+        return {"status": FAIL, "detail": f"the full surface could not be listed to compare: {full_check['detail']}"}
+    hidden = sorted({str(t.get("name")) for t in full_tools} - allowed)
+    if not hidden:
+        return {"status": PASS, "detail": f"{len(listed)} listed, nothing to hide (the full surface is the allowlist)"}
+    params = {"name": hidden[0], "arguments": {}}
+    at_edge = _stateless(url, "tools/call", params, timeout)
+    in_cluster = _stateless(full_url, "tools/call", params, timeout)
+    # The hidden tool may answer with a validation error in-cluster (empty arguments). An edge that merely forwards
+    # the call returns that same answer; an edge that refuses it must answer differently, and never with a result.
+    if at_edge.result is not None or _fingerprint(at_edge) == _fingerprint(in_cluster):
+        return {"status": FAIL, "detail": f"a tools/call of the hidden tool {hidden[0]} reached the server through the edge"}
+    return {"status": PASS, "detail": f"{len(listed)} listed, {len(hidden)} hidden; a call of {hidden[0]} is refused at the edge"}
+
+
 def check_legacy(url: str, timeout: float) -> dict[str, str]:
     reply = _post(
         url,
@@ -249,13 +297,17 @@ def check_legacy(url: str, timeout: float) -> dict[str, str]:
     return {"status": PASS, "detail": f"initialize {LEGACY_VERSION} answered 200"}
 
 
-def probe(name: str, url: str, timeout: float, require_authority: bool) -> dict[str, Any]:
+def probe(name: str, url: str, timeout: float, require_authority: bool,
+          edge: dict[str, list[str]] | None = None, full_base: str | None = None) -> dict[str, Any]:
     out: dict[str, Any] = {"name": name, "url": safe_url(url), "checks": {}}
     try:
         out["checks"]["discover"] = check_discover(url, timeout)
         tools_result, tools = check_tools(url, timeout)
         out["checks"]["tools"] = tools_result
         out["checks"]["authority"] = check_authority(tools, require_authority)
+        if edge is not None:
+            full_url = f"{full_base.rstrip('/')}/{name}" if full_base else None
+            out["checks"]["edge"] = check_edge(url, tools, edge.get(name), full_url, name, timeout)
         out["checks"]["legacy"] = check_legacy(url, timeout)
     except Unreachable as error:
         for check in CHECKS:
@@ -288,7 +340,8 @@ def parse_target(value: str) -> tuple[str, str]:
 
 
 def render_table(results: list[dict[str, Any]]) -> str:
-    header = ["SERVER", "DISCOVER", "TOOLS", "AUTHORITY", "LEGACY", "RESULT"]
+    with_edge = any("edge" in r["checks"] for r in results)
+    header = ["SERVER", "DISCOVER", "TOOLS", "AUTHORITY", "LEGACY"] + (["EDGE"] if with_edge else []) + ["RESULT"]
     rows = []
     for r in results:
         c = r["checks"]
@@ -296,16 +349,16 @@ def render_table(results: list[dict[str, Any]]) -> str:
         auth_cell = authority["status"]
         if authority.get("total"):
             auth_cell += f" {authority['declared']}/{authority['total']}"
-        rows.append([r["name"], c["discover"]["status"], c["tools"]["status"], auth_cell,
-                     c["legacy"]["status"], r["status"]])
+        rows.append([r["name"], c["discover"]["status"], c["tools"]["status"], auth_cell, c["legacy"]["status"]]
+                    + ([c.get("edge", {"status": SKIP})["status"]] if with_edge else []) + [r["status"]])
     widths = [max(len(str(x[i])) for x in [header] + rows) for i in range(len(header))]
     lines = ["  ".join(str(cell).ljust(widths[i]) for i, cell in enumerate(row)).rstrip()
              for row in [header] + rows]
     for r in results:
-        for check in CHECKS:
-            entry = r["checks"][check]
+        for check in CHECKS + (("edge",) if with_edge else ()):
+            entry = r["checks"].get(check, {"status": SKIP})
             if entry["status"] in (FAIL, WARN):
-                lines.append(f"  {entry['status']} {r['name']} {check}: {entry['detail']}")
+                lines.append(f"  {entry['status']} {r['name']} {check}: {entry.get('detail', '')}")
     failed = sum(1 for r in results if r["status"] == FAIL)
     lines.append(f"{len(results)} server(s), {failed} failed")
     return "\n".join(lines)
@@ -319,6 +372,12 @@ def main(argv: list[str] | None = None) -> int:
                         "scripts/exposure_inventory.py (e.g. http://localhost:8010/api/mcp)")
     parser.add_argument("--require-authority", action="store_true",
                         help="FAIL (instead of WARN) when a tool lacks a valid com.warehouse/authority")
+    parser.add_argument("--edge-policy", type=Path, metavar="FILE",
+                        help="also check each target against its allowlist in this agent-edge-policy.json (ADR 0019): "
+                        "the edge lists only those tools, and no L3/L4 tool")
+    parser.add_argument("--full-base", metavar="URL",
+                        help="with --edge-policy: the unfiltered in-cluster base (<URL>/<name> is the <name>-mcp /mcp "
+                        "endpoint, e.g. a port-forward); a tools/call of a hidden tool must then be refused at the edge")
     parser.add_argument("--timeout", type=float, default=10.0, help="per-request timeout in seconds (default 10)")
     parser.add_argument("--json", action="store_true", help="machine-readable output")
     parser.add_argument("--root", type=Path, default=Path(__file__).resolve().parents[1], help=argparse.SUPPRESS)
@@ -330,7 +389,10 @@ def main(argv: list[str] | None = None) -> int:
     if not targets:
         parser.error("give at least one --target NAME=URL or --base URL")
 
-    results = [probe(name, url, args.timeout, args.require_authority) for name, url in targets]
+    edge = load_edge_policy(args.edge_policy) if args.edge_policy else None
+    if args.full_base and edge is None:
+        parser.error("--full-base only makes sense with --edge-policy")
+    results = [probe(name, url, args.timeout, args.require_authority, edge, args.full_base) for name, url in targets]
     ok = all(r["status"] != FAIL for r in results)
     if args.json:
         print(json.dumps({"version": TARGET_VERSION, "ok": ok, "servers": results}, indent=2))

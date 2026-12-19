@@ -116,6 +116,13 @@ class Fake(BaseHTTPRequestHandler):
                 return result({"tools": tools[1:]}, as_sse=False)
             return result({"tools": tools}, as_sse=(mode != "plain-json"))
 
+        if method == "tools/call":
+            if mode == "call-result":
+                return result({"content": []})
+            if mode == "call-refused":
+                return error(400, -32602, "unknown tool: not exposed at this edge")
+            return error(400, -32602, "invalid params: arguments required")  # what the backend itself answers
+
         error(404, -32601, "method not found")
 
 
@@ -252,6 +259,85 @@ class Authority(ProbeCase):
         tools = [{"name": f"t{i}", "_meta": {"com.warehouse/authority": f"L{i}"}} for i in (1, 2, 3, 4)]
         result = self.run_one("conforming", tools, require=True)
         self.assertEqual(result["checks"]["authority"]["status"], "PASS")
+
+
+EDGE_TOOLS = [
+    {"name": "get_visit", "_meta": {"com.warehouse/authority": "L1"}},
+    {"name": "recommend_next_door", "_meta": {"com.warehouse/authority": "L2"}},
+]
+FULL_TOOLS = EDGE_TOOLS + [{"name": "request_move", "_meta": {"com.warehouse/authority": "L3"}}]
+ALLOW = {"ctx": ["get_visit", "recommend_next_door"]}
+
+
+class EdgePolicy(ProbeCase):
+    """ADR 0019 step (c): allowlist at the edge, full surface in-cluster."""
+
+    def edge(self, edge_tools, edge_mode="conforming", full_tools=FULL_TOOLS, full=True, allow=ALLOW):
+        Fake.modes["/edge"] = edge_mode
+        Fake.tools["/edge"] = edge_tools
+        Fake.tools["/full/ctx"] = full_tools
+        return probe.probe("ctx", self.url("/edge"), 5.0, False, allow, self.url("/full") if full else None)
+
+    def test_edge_listing_only_the_allowlist_passes(self):
+        result = self.edge(EDGE_TOOLS, full=False)
+        self.assertEqual(result["checks"]["edge"]["status"], "PASS", result["checks"]["edge"])
+        self.assertIn("call check skipped", result["checks"]["edge"]["detail"])
+
+    def test_a_write_tool_at_the_edge_fails(self):
+        result = self.edge(FULL_TOOLS, full=False)
+        self.assertEqual(result["checks"]["edge"]["status"], "FAIL")
+        self.assertIn("request_move", result["checks"]["edge"]["detail"])
+        self.assertEqual(result["status"], "FAIL")
+
+    def test_a_read_tool_outside_the_allowlist_fails_too(self):
+        extra = EDGE_TOOLS + [{"name": "get_secret_thing", "_meta": {"com.warehouse/authority": "L1"}}]
+        result = self.edge(extra, full=False)
+        self.assertEqual(result["checks"]["edge"]["status"], "FAIL")
+        self.assertIn("get_secret_thing", result["checks"]["edge"]["detail"])
+
+    def test_a_refused_call_of_a_hidden_tool_passes(self):
+        result = self.edge(EDGE_TOOLS, edge_mode="call-refused")
+        self.assertEqual(result["checks"]["edge"]["status"], "PASS", result["checks"]["edge"])
+        calls = [x for x in Fake.seen if x["method"] == "tools/call"]
+        self.assertEqual({c["payload"]["params"]["name"] for c in calls}, {"request_move"})
+
+    def test_an_edge_that_forwards_the_call_fails(self):
+        # Same answer as the backend: the call reached the server through the edge.
+        result = self.edge(EDGE_TOOLS, edge_mode="conforming")
+        self.assertEqual(result["checks"]["edge"]["status"], "FAIL")
+        self.assertIn("reached the server", result["checks"]["edge"]["detail"])
+
+    def test_an_edge_that_answers_the_call_with_a_result_fails(self):
+        result = self.edge(EDGE_TOOLS, edge_mode="call-result")
+        self.assertEqual(result["checks"]["edge"]["status"], "FAIL")
+
+    def test_nothing_to_hide_passes_without_a_call(self):
+        result = self.edge(EDGE_TOOLS, full_tools=EDGE_TOOLS)
+        self.assertEqual(result["checks"]["edge"]["status"], "PASS")
+        self.assertEqual([x for x in Fake.seen if x["method"] == "tools/call"], [])
+
+    def test_a_context_missing_from_the_policy_fails(self):
+        result = self.edge(EDGE_TOOLS, allow={})
+        self.assertEqual(result["checks"]["edge"]["status"], "FAIL")
+        self.assertIn("no entry in the edge policy", result["checks"]["edge"]["detail"])
+
+    def test_without_the_flag_there_is_no_edge_check(self):
+        Fake.modes["/mcp"] = "conforming"
+        self.assertNotIn("edge", probe.probe("fake", self.url("/mcp"), 5.0, False)["checks"])
+
+    def test_cli_policy_file_adds_the_edge_column(self):
+        Fake.tools["/ctx"] = EDGE_TOOLS
+        with tempfile.TemporaryDirectory() as tmp:
+            policy = Path(tmp) / "policy.json"
+            policy.write_text(json.dumps({"version": 1, "routes": {"ctx": {"path": "/api/mcp/ctx", "include": ALLOW["ctx"]}}}))
+            code, out = self.run_main("--target", f"ctx={self.url('/ctx')}", "--edge-policy", str(policy))
+        self.assertEqual(code, 0, out)
+        self.assertIn("EDGE", out.splitlines()[0])
+
+    def test_full_base_without_a_policy_is_a_usage_error(self):
+        with self.assertRaises(SystemExit) as raised, contextlib.redirect_stderr(io.StringIO()):
+            probe.main(["--target", f"ctx={self.url('/ctx')}", "--full-base", self.url("/full")])
+        self.assertEqual(raised.exception.code, 2)
 
 
 class Legacy(ProbeCase):

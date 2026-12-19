@@ -122,6 +122,19 @@ variable "agent_router_chart_version" {
   default     = "v1.3.0"
 }
 
+variable "deploy_agent_edge_processor" {
+  description = <<-EOT
+    Edge exposure by authority (ADR 0019). When true: a GatewayConfig for the AI gateway external processor is created
+    and the agent-router Gateway references it (the processor is what filters an MCPRoute's tools; an MCPRoute on a
+    Gateway without one is NOT enforced), and the MCP session encryption seed is a Secret Terraform owns, never the
+    chart default. Off by default: switching it on puts the processor in the request path of everything the Gateway
+    serves, A2A included, so apply it on its own and run the conformance probe (scripts/mcp-conformance-2026-07-28.py)
+    before any application sets mcp_edge_policy in apps.yaml.
+  EOT
+  type        = bool
+  default     = false
+}
+
 # ---------------------------------------------------------------------------
 # Chart versions — all resolved against live registries, none guessed.
 # ---------------------------------------------------------------------------
