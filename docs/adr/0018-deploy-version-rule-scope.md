@@ -5,9 +5,12 @@
 Accepted (2026-12-06). Closes issue #322. Refines the standing rule "every deploy uses a version that
 exists as a release or tag on GitHub" (ADR 0011).
 
-Correction (2026-12-18): decision 3 says `.terraform.lock.hcl` pins the provider versions. The lock files are
-gitignored and not committed (`.gitignore`), so providers are bounded only by the `~>` constraints in each layer's
-`versions.tf` until the lock files are committed.
+Correction (2026-12-18): decision 3 says `.terraform.lock.hcl` pins the provider versions, but the lock files were
+gitignored, so providers were bounded only by the `~>` constraints in each layer's `versions.tf`. Fixed the same day:
+`terraform/10-platform/.terraform.lock.hcl` and `terraform/20-apps/.terraform.lock.hcl` are committed (versions as applied,
+hashes for darwin_arm64, darwin_amd64, linux_amd64 and linux_arm64). `00-cluster` has no providers, so it has no lock file.
+To bump a provider: `terraform init -upgrade` in the layer, then
+`terraform providers lock -platform=darwin_arm64 -platform=darwin_amd64 -platform=linux_amd64 -platform=linux_arm64`.
 
 ## Context
 
