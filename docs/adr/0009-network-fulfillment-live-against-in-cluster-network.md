@@ -2,15 +2,15 @@
 
 ## Status
 
-Proposed (2026-10-24). Takes effect when the owner accepts it and the flip pull request (decision 5)
-merges. Replaces the "stub, deliberately and permanently" comment in `helm-values/network-fulfillment.yaml`,
+Accepted (2026-12-18, by the owner). Proposed 2026-10-24. The flip pull request (decision 5) merged earlier, so this
+records the acceptance of a decision already in force. Replaces the "stub, deliberately and permanently" comment in `helm-values/network-fulfillment.yaml`,
 a decision recorded only in that comment and in the header of `terraform/10-platform/network-fulfillment.tf`
 (ADR 0002 D2 moved the values there but never decided the mode). Complements
 [ADR 0005](0005-database-provisioning-by-jobs.md) and [ADR 0004](0004-one-application-registry.md): the ten
 retail-network applications are registry entries like any other.
 
-Implementation note (2026-12-18): the flip pull request merged (commit 85babb8) and `helm-values/network-fulfillment.yaml`
-sets `networkMode: live`. The owner's acceptance is not recorded here, so the status stays Proposed until it is.
+Implementation note: the flip pull request merged (commit 85babb8) and `helm-values/network-fulfillment.yaml` sets
+`networkMode: live`. The owner accepted the ADR on 2026-12-18.
 
 ## Context
 
