@@ -2,7 +2,8 @@
 terraform/.terraform/
 terraform/.terraform.lock.hcl
 terraform/*/.terraform/
-terraform/*/.terraform.lock.hcl
+# The layers' provider lock files ARE committed (ADR 0018 decision 3): they pin the provider
+# versions and hashes. The pre-layers root lock file stays ignored (that root never applies).
 terraform/terraform.tfstate
 terraform/terraform.tfstate.*
 terraform/kubeconfig
@@ -18,7 +19,6 @@ terraform/*/kubeconfig
 # own working-state directory and lock file -- same reasons as the root's
 # patterns above, one directory level deeper.
 terraform/*/.terraform/
-terraform/*/.terraform.lock.hcl
 # A non-default target (scripts/tf.sh --target k3s, ADR 0011) keeps its own
 # plugin directory next to its own state files (terraform.tfstate.k3s, ...).
 terraform/*/.terraform.*/
