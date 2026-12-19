@@ -53,7 +53,7 @@
 # Components of the chart:
 #   - api (cmd/api): always on (REST + inline outbox relay + six consumers).
 #   - MCP server (cmd/mcp, read-only): mcp.enabled is OFF (capacity). With
-#     it on, Service outbound-shipping-mcp:8090 and the Kong route
+#     it on, Service outbound-shipping-mcp:8090 and the Agent Router route
 #     /api/mcp/outbound-shipping (rewritten to /mcp).
 #   - No dedicated relay Deployment: the chart has none, the api relays inline.
 #   - No analytics read side: no projector, no reports binary, no analytics
@@ -115,7 +115,7 @@ kongPlugins:
   prometheus:
     enabled: true
 
-# Read-only MCP server (cmd/mcp), Service outbound-shipping-mcp:8090: Kong
+# Read-only MCP server (cmd/mcp), Service outbound-shipping-mcp:8090: Agent Router
 # exposure /api/mcp/outbound-shipping, prefix rewritten to /mcp (the chart's
 # mcp-route.yaml, rendered only while mcp.enabled is true). No auth (the
 # in-cluster ClusterIP boundary is the access control). The route's

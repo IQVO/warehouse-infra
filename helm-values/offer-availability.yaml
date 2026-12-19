@@ -68,7 +68,7 @@ image:
   repository: warehouse/offer-availability
 
 # Read-only MCP server (cmd/mcp), Service offer-availability-mcp:8090:
-# Kong exposure /api/mcp/offer-availability, prefix rewritten to /mcp
+# Agent Router exposure /api/mcp/offer-availability, prefix rewritten to /mcp
 # (the chart's mcp-route.yaml). The route's parentRefs come from
 # _platform.yaml exactly like the OLTP route above.
 mcp:

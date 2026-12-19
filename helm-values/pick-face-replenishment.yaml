@@ -34,7 +34,7 @@
 #
 # Optional components (all switched on below):
 #   - MCP server (cmd/mcp, pick-face-replenishment ADR 0007): mcp.enabled plus
-#     the Kong route /api/mcp/pick-face-replenishment (mcp.route).
+#     the Agent Router route /api/mcp/pick-face-replenishment (mcp.route).
 #   - Analytics read side (ADR 0008): pfr-projector (the only writer of the
 #     SEPARATE pick_face_replenishment_analytics database, fed by
 #     warehouse.pick-face-replenishment.analytics) and pfr-reports (read-only,

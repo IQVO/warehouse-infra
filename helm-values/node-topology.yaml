@@ -53,7 +53,7 @@ image:
   repository: warehouse/node-topology
 
 # Read-only MCP server (cmd/mcp), Service node-topology-mcp:8090:
-# Kong exposure /api/mcp/node-topology, prefix rewritten to /mcp
+# Agent Router exposure /api/mcp/node-topology, prefix rewritten to /mcp
 # (the chart's mcp-route.yaml). The route's parentRefs come from
 # _platform.yaml exactly like the OLTP route above.
 mcp:

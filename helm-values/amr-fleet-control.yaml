@@ -27,7 +27,7 @@ gatewayApi:
       pathType: PathPrefix
   stripPath: true
 
-# Read-only MCP server (cmd/mcp), Service amr-fleet-control-mcp:8090: Kong exposure
+# Read-only MCP server (cmd/mcp), Service amr-fleet-control-mcp:8090: Agent Router exposure
 # /api/mcp/amr-fleet-control, prefix rewritten to /mcp (the chart's mcp-route.yaml).
 mcp:
   enabled: true
