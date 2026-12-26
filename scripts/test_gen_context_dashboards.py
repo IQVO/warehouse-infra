@@ -134,7 +134,8 @@ class GeneratedDashboardsTest(unittest.TestCase):
             self.assertGreaterEqual(len(five_xx), 2, f"{ctx['key']}: expected the Kong ratio and per-route 5xx panels")
             for title, expr in five_xx:
                 self.assertIn("kong_http_requests_total", expr, f"{ctx['key']} / {title}")
-            for title, expr in exprs:
+            # Only the server histogram lacks a status code; otelhttp's client one has it.
+            for title, expr in (p for p in exprs if "http_server_" in p[1]):
                 self.assertNotRegex(expr, r"http_(response_)?status_code", f"{ctx['key']} / {title}: otelchi records no status code")
 
     def test_kong_regex_covers_api_mcp_and_reports_routes(self):
@@ -172,6 +173,136 @@ class GeneratedDashboardsTest(unittest.TestCase):
             if metric:
                 self.assertTrue(metric.endswith("_seconds"), f"{ctx['key']}: outbox_lag_metric {metric} lacks _seconds")
 
+
+
+# OTEL_SERVICE_NAME of every component, as each service chart renders it
+# (charts/<context>/templates, observability standard v2). Suffixes follow the
+# context key; full names are listed where a chart uses a shorter prefix.
+def _names(key, suffixes="", *extra):
+    return [key, *(f"{key}-{s}" for s in suffixes.split()), *extra]
+
+
+FULL = "mcp a2a projector reports"
+AGENTS = "mcp a2a"
+COMPONENTS = {
+    "asrs-control": FULL,
+    "amr-fleet-control": AGENTS,
+    "material-flow-control": AGENTS,
+    "iqvo-assets-control": "",
+    "order-management": AGENTS,
+    "inventory-storage": AGENTS,
+    "wes-work-planning": AGENTS,
+    "fulfillment-execution": AGENTS + " sweep",
+    "workforce-management": AGENTS,
+    "facility-layout": AGENTS,
+    "labor-performance": FULL,
+    "process-path-management": AGENTS,
+    "warehouse-planning": FULL,
+    "network-fulfillment": AGENTS,
+    "network-inventory-planning": FULL,
+    "customer-ordering": FULL,
+    "pricing": AGENTS,
+    "product-content": AGENTS,
+    "product-discovery": AGENTS + " rebuild",
+    "shopping-cart": AGENTS,
+    "checkout": AGENTS,
+    "customer-payments": AGENTS,
+    "payment-provider-simulator": "mcp",
+    "storefront-bff": AGENTS,
+    "storefront-web": "",
+    "b2b-storefront-bff": "",
+    "b2b-storefront-web": "",
+    "delivery-promise": FULL,
+    "last-mile-delivery": FULL,
+    "linehaul-transportation": AGENTS,
+    "node-performance": FULL,
+    "node-topology": AGENTS,
+    "customer-returns": FULL,
+    "offer-availability": AGENTS,
+    "order-sourcing": FULL,
+    "shipping-and-tracking": FULL,
+    "vendor-connectivity": AGENTS,
+    "seller-inbound": FULL,
+    "product-master": FULL,
+    "inbound-receiving": FULL,
+    "slotting-optimization": FULL,
+    "pick-face-replenishment": FULL,
+    "task-interleaving": FULL,
+    "returns-processing": FULL,
+    "exception-management": FULL,
+    "dock-scheduling": FULL + " relay sweep",
+    "yard-management": FULL + " relay",
+    "outbound-shipping": AGENTS,
+    "warehouse-ops-agent": "",
+}
+SHORT_PREFIX_NAMES = {
+    "order-management": ["order-projector", "order-reports"],
+    "inventory-storage": ["inventory-projector", "inventory-reports"],
+    "wes-work-planning": ["wes-projector", "wes-reports"],
+    "fulfillment-execution": ["fulfillment-projector", "fulfillment-reports"],
+    "workforce-management": ["workforce-projector", "workforce-reports"],
+    "facility-layout": ["facility-projector", "facility-reports"],
+    "process-path-management": ["pathmgmt-projector", "pathmgmt-reports", "pathmgmt-seed"],
+    "network-fulfillment": ["netfulfil-projector", "netfulfil-reports"],
+}
+
+
+class ComponentCoverageTest(unittest.TestCase):
+    def test_service_filters_match_every_component_of_exactly_one_context(self):
+        self.assertEqual(sorted(COMPONENTS), sorted(c["key"] for c in GEN.CONTEXTS))
+        for key, suffixes in COMPONENTS.items():
+            for name in _names(key, suffixes, *SHORT_PREFIX_NAMES.get(key, [])):
+                # PromQL regex matchers are fully anchored.
+                matching = [c["key"] for c in GEN.CONTEXTS if re.fullmatch(c["service_regex"], name)]
+                self.assertEqual(matching, [key], name)
+
+    def test_new_business_counters_have_panels(self):
+        expected = {
+            "iqvo-assets-control": ["assets_control_snapshot_imports_total", "assets_control_bundle_pushes_total"],
+            "network-fulfillment": [
+                "network_fulfillment_held_orders_released_total",
+                "network_fulfillment_orphaned_holds_swept_total",
+                "network_fulfillment_node_profile_declarations_total",
+            ],
+            "network-inventory-planning": ["network_inventory_planning_transfer_approved_total"],
+            "checkout": ["checkout_sessions_confirmed_total", "checkout_policy_step_failures_total"],
+            "customer-payments": ["payments_authorizations_decided_total"],
+            "slotting-optimization": [
+                "slotting_optimization_slot_plans_decided_total",
+                "slotting_optimization_relocations_observed_total",
+            ],
+            "task-interleaving": [
+                "taskinterleaving_hints_issued_total",
+                "taskinterleaving_hints_consumed_total",
+                "taskinterleaving_hints_expired_total",
+            ],
+            "dock-scheduling": [
+                "dock_scheduling_appointment_booked_total",
+                "dock_scheduling_appointment_rescheduled_total",
+                "dock_scheduling_appointment_cancelled_total",
+            ],
+        }
+        by_key = {c["key"]: [m[0] for m in c["business_metrics"]] for c in GEN.CONTEXTS}
+        for key, metrics in expected.items():
+            self.assertEqual(by_key[key], metrics, key)
+
+    def test_dependency_panels_only_where_the_instrument_exists(self):
+        def exprs(key):
+            ctx = next(c for c in GEN.CONTEXTS if c["key"] == key)
+            return " ".join(e for _, e in prometheus_exprs(GEN.build_dashboard(ctx)))
+
+        both = exprs("order-management")
+        for series in (
+            "pgxpool_acquired_connections",
+            "pgxpool_max_connections",
+            "pgxpool_empty_acquire_total",
+            "pgxpool_canceled_acquires_total",
+            "http_client_request_duration_seconds_count",
+        ):
+            self.assertIn(series, both)
+        self.assertNotIn("pgxpool_", exprs("storefront-bff"))
+        self.assertNotIn("http_client_", exprs("pricing"))
+        self.assertIn("http_client_", exprs("storefront-web"))
 
 
 AGENT_OPERATIONS_GROUP = "warehouse-agent-operations"

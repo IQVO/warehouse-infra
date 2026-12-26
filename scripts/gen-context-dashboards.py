@@ -204,19 +204,21 @@ CONTEXTS = [
         "key": "iqvo-assets-control",
         "title": "Platform — IQVO Assets Control",
         "uid": "warehouse-iqvo-assets-control",
-        # Platform service (the fleet's design-time architecture registry). cmd/api instruments nothing yet (no
-        # OTel exporter, no business counter), so the business row is empty and the service RED/Go-runtime rows
-        # stay empty until it does; the Kong rows read the chart's prometheus KongPlugin on the api route.
+        # Platform service (the fleet's design-time architecture registry). Observability standard v2; the Kong rows
+        # read the chart's prometheus KongPlugin on the api route.
         "service_regex": "iqvo-assets-control.*",
         "loki_app": "iqvo-assets-control",
         "runbook_url": "https://github.com/IQVO/iqvo-assets-control/blob/develop/docs/operations/runbook.md",
-        "business_metrics": [],
+        "business_metrics": [
+            ("assets_control_snapshot_imports_total", "outcome", "Snapshot imports by outcome and, when failed, reason."),
+            ("assets_control_bundle_pushes_total", "outcome", "Pushed system bundles by outcome and, when not accepted, reason."),
+        ],
     },
     {
         "key": "order-management",
         "title": "Order Management",
         "uid": "warehouse-order-management",
-        "service_regex": "order-management.*",
+        "service_regex": "order-(management|projector|reports).*",
         "loki_app": "order-management",
         # Outbox lag gauge: the order-management observability page names the OTel
         # Float64ObservableGauge `order.outbox.lag_seconds` (age of the oldest unpublished
@@ -310,7 +312,7 @@ CONTEXTS = [
         "key": "facility-layout",
         "title": "Facility Layout",
         "uid": "warehouse-facility-layout",
-        "service_regex": "facility-layout.*",
+        "service_regex": "facility-(layout|projector|reports).*",
         "loki_app": "facility-layout",
         "business_metrics": [
             (
@@ -342,7 +344,7 @@ CONTEXTS = [
         "key": "process-path-management",
         "title": "Process Path Management",
         "uid": "warehouse-process-path-management",
-        "service_regex": "process-path-management.*",
+        "service_regex": "(process-path-management|pathmgmt).*",
         "loki_app": "process-path-management",
         # Outbox lag gauge: the process-path-management observability page names the OTel
         # Float64ObservableGauge `process_path_management.outbox.lag_seconds` (age of the oldest unpublished
@@ -398,7 +400,11 @@ CONTEXTS = [
         # network-fulfillment publishes no docs site (no Docusaurus config,
         # https://iqvo.github.io/network-fulfillment/ is 404), so its alert
         # rules link the runbook file on GitHub instead.
-        "business_metrics": [],
+        "business_metrics": [
+            ("network_fulfillment_held_orders_released_total", "outcome", "Releases of a committed order's order-management hold, by outcome (released, failed, terminal)."),
+            ("network_fulfillment_orphaned_holds_swept_total", "outcome", "Orphaned order-management holds the sweep acted on, by outcome (cancelled, already_released, failed)."),
+            ("network_fulfillment_node_profile_declarations_total", "outcome", "Node profile declaration attempts, by outcome."),
+        ],
     },
     {
         "key": "network-inventory-planning",
@@ -413,7 +419,9 @@ CONTEXTS = [
         # business counter exists yet for this context.
         "service_regex": "network-inventory-planning.*",
         "loki_app": "network-inventory-planning",
-        "business_metrics": [],
+        "business_metrics": [
+            ("network_inventory_planning_transfer_approved_total", "outcome", "Transfer approval attempts by outcome and reason."),
+        ],
     },
     {
         "key": "customer-ordering",
@@ -506,7 +514,10 @@ CONTEXTS = [
         # rows stay empty until the chart attaches a Kong prometheus plugin.
         "service_regex": "checkout.*",
         "loki_app": "checkout",
-        "business_metrics": [],
+        "business_metrics": [
+            ("checkout_sessions_confirmed_total", "outcome", "Checkout confirm attempts by outcome (completed, declined, requote-required, failed, in-doubt or refused), with reason when not a success."),
+            ("checkout_policy_step_failures_total", "policy", "Sessions a scheduled policy could not settle on a pass, by policy. A steady non-zero rate means a session the policy keeps failing on."),
+        ],
     },
     {
         "key": "customer-payments",
@@ -516,7 +527,9 @@ CONTEXTS = [
         # rows stay empty until the chart attaches a Kong prometheus plugin.
         "service_regex": "customer-payments.*",
         "loki_app": "customer-payments",
-        "business_metrics": [],
+        "business_metrics": [
+            ("payments_authorizations_decided_total", "outcome", "Payment authorization attempts by outcome (authorized, declined or failed), with reason when not authorized."),
+        ],
     },
     {
         "key": "payment-provider-simulator",
@@ -834,18 +847,15 @@ CONTEXTS = [
         "key": "slotting-optimization",
         "title": "Slotting Optimization",
         "uid": "warehouse-slotting-optimization",
-        # Gap fix D10/D20. OTel service.name: `slotting-optimization`
-        # (cmd/api, telemetry.newResource); cmd/mcp shares the prefix. Its
-        # observability page (docs/docs/operations/observability.md on
-        # origin/develop) states it defines NO business metric and no outbox
-        # gauge: only otelchi's http.server.request.duration (no status code)
-        # and the Go runtime metrics. So business_metrics stays empty (never
-        # invent a metric) and there is no outbox-lag panel; the Kong rows are
-        # live (its chart renders kong-plugins.yaml; kongPlugins.prometheus in
-        # its values file).
+        # Gap fix D10/D20. Every component's OTel service.name starts with
+        # `slotting-optimization`. No outbox-lag gauge; the Kong rows are live
+        # (its chart renders kong-plugins.yaml).
         "service_regex": "slotting-optimization.*",
         "loki_app": "slotting-optimization",
-        "business_metrics": [],
+        "business_metrics": [
+            ("slotting_optimization_slot_plans_decided_total", "outcome", "Draft slot plans decided by a human operator, by outcome (approved or rejected)."),
+            ("slotting_optimization_relocations_observed_total", "outcome", "Relocations handled by the slot-plan execution consumer, by outcome (applied, duplicate, unmatched)."),
+        ],
     },
     {
         "key": "pick-face-replenishment",
@@ -871,15 +881,15 @@ CONTEXTS = [
         "key": "task-interleaving",
         "title": "Task Interleaving",
         "uid": "warehouse-task-interleaving",
-        # Task-interleaving declares five
-        # OTel instruments (internal/telemetry/metrics.go: taskinterleaving.hints.{issued,consumed,expired},
-        # taskinterleaving.recommender.time, taskinterleaving.consumer.lag; Prometheus
-        # reader, no OTLP export) and wires no otelchi; it exposes no outbox-lag
-        # gauge. business_metrics is still empty (a deliberate follow-up: those five
-        # dotted names could be listed); the Kong rows are live (kongPlugins.prometheus).
+        # Observability standard v2: OTLP export; hint counters from internal/telemetry/metrics.go. No outbox-lag
+        # gauge; the Kong rows are live (kongPlugins.prometheus).
         "service_regex": "task-interleaving.*",
         "loki_app": "task-interleaving",
-        "business_metrics": [],
+        "business_metrics": [
+            ("taskinterleaving_hints_issued_total", "site", "Hints issued to stations by the interleaving recommender."),
+            ("taskinterleaving_hints_consumed_total", "site", "Hints whose candidate the hinted station claimed."),
+            ("taskinterleaving_hints_expired_total", "site", "Hints that reached their expires_at unconsumed."),
+        ],
     },
     {
         "key": "returns-processing",
@@ -921,20 +931,19 @@ CONTEXTS = [
         "key": "dock-scheduling",
         "title": "Dock Scheduling",
         "uid": "warehouse-dock-scheduling",
-        # service_regex follows the fleet prefix convention (api, mcp, projector,
-        # reports and sweep pods all start with `dock-scheduling`). The service
-        # registers two business counters in its telemetry adapter
-        # (dock_scheduling_ignored_facts_total{reason} and
-        # dock_scheduling_implicit_arrivals_total on origin/develop), but they sit
-        # on a private Prometheus registry served at GET /metrics and the
-        # scrape of that endpoint is not verified on this cluster yet, so
-        # business_metrics stays empty (never invent a series) and there is no
-        # outbox-lag gauge. The Kong rows are live (kongPlugins.prometheus in
-        # helm-values/dock-scheduling.yaml) and pod-restart alerts are live from
-        # day one.
+        # service_regex follows the fleet prefix convention (api, mcp, a2a,
+        # projector, reports, relay and sweep all start with `dock-scheduling`).
+        # One OTel counter per appointment command
+        # (internal/adapters/outbound/telemetry/business.go). No outbox-lag
+        # gauge. The Kong rows are live (kongPlugins.prometheus in
+        # helm-values/dock-scheduling.yaml).
         "service_regex": "dock-scheduling.*",
         "loki_app": "dock-scheduling",
-        "business_metrics": [],
+        "business_metrics": [
+            ("dock_scheduling_appointment_booked_total", "outcome", "Appointment booking commands by outcome and reason."),
+            ("dock_scheduling_appointment_rescheduled_total", "outcome", "Appointment rescheduling commands by outcome and reason."),
+            ("dock_scheduling_appointment_cancelled_total", "outcome", "Appointment cancellation commands by outcome and reason."),
+        ],
     },
     {
         "key": "yard-management",
@@ -1028,6 +1037,74 @@ def kong_service_regex(key):
     return f"httproute[.]warehouse-systems[.]{key}(-mcp|-reports)?[.][0-9]+"
 
 
+# Which contexts carry the standard-v2 dependency instruments (read from each
+# service's telemetry branch): otelpgx.RecordStats on their pgx pools, and an
+# otelhttp-wrapped client transport (Node SSR servers record the same
+# http.client.request.duration from their /api proxy). No service records a
+# Kafka consume or produce error METRIC -- those are on spans and logs only.
+NO_DB_POOL = {
+    "storefront-bff",
+    "storefront-web",
+    "b2b-storefront-bff",
+    "b2b-storefront-web",
+    "warehouse-ops-agent",
+}
+OUTBOUND_HTTP_CLIENTS = {
+    "material-flow-control", "iqvo-assets-control", "order-management", "inventory-storage",
+    "wes-work-planning", "fulfillment-execution", "workforce-management", "facility-layout",
+    "process-path-management", "network-fulfillment", "customer-ordering", "product-discovery",
+    "shopping-cart", "checkout", "customer-payments", "storefront-bff", "storefront-web",
+    "b2b-storefront-bff", "b2b-storefront-web", "customer-returns", "shipping-and-tracking",
+    "vendor-connectivity", "returns-processing", "dock-scheduling", "warehouse-ops-agent",
+}
+
+
+def dependency_panels(ctx, y):
+    """The "Dependencies" row: (panels, next y). Empty when the context has
+    neither instrument. Pool series are otelpgx's pgxpool.* instruments."""
+    svc = f'{{service_name=~"{ctx["service_regex"]}"}}'
+    charts = []
+    if ctx["key"] not in NO_DB_POOL:
+        charts.append((
+            "DB pool connections",
+            "pgxpool.acquired_connections against pgxpool.max_connections per process (otelpgx pool stats). Acquired pinned at max means requests queue for a connection.",
+            [
+                target(f"sum by (service_name) (pgxpool_acquired_connections{svc})", ref_id="A", legend="{{service_name}} acquired"),
+                target(f"sum by (service_name) (pgxpool_max_connections{svc})", ref_id="B", legend="{{service_name}} max"),
+            ],
+            "short",
+        ))
+        charts.append((
+            "DB pool waits and cancelled acquires",
+            "Acquires that had to wait because the pool was empty (pgxpool.empty_acquire), and acquires cancelled by their context before getting a connection (pgxpool.canceled_acquires).",
+            [
+                target(f"sum by (service_name) (rate(pgxpool_empty_acquire_total{svc}[5m]))", ref_id="A", legend="{{service_name}} waited"),
+                target(f"sum by (service_name) (rate(pgxpool_canceled_acquires_total{svc}[5m]))", ref_id="B", legend="{{service_name}} cancelled"),
+            ],
+            "ops",
+        ))
+    if ctx["key"] in OUTBOUND_HTTP_CLIENTS:
+        # An absent status (no response: refused, timed out) does not match
+        # [123].. either, so transport errors are included.
+        selector = f'{{service_name=~"{ctx["service_regex"]}", http_response_status_code!~"[123].."}}'
+        charts.append((
+            "Failed outbound HTTP calls",
+            "http.client.request.duration points per second that ended in 4xx, 5xx or no response at all, by process and upstream.",
+            [target(
+                f"sum by (service_name, server_address, http_response_status_code) (rate(http_client_request_duration_seconds_count{selector}[5m]))",
+                legend="{{service_name}} -> {{server_address}} {{http_response_status_code}}",
+            )],
+            "reqps",
+        ))
+    if not charts:
+        return [], y
+    panels = [row(y, "Dependencies (database pool, outbound calls)")]
+    width = 24 // len(charts)
+    for i, (title, desc, targets, unit) in enumerate(charts):
+        panels.append(panel(i * width, y + 1, width, 8, title, desc, targets, unit=unit))
+    return panels, y + 9
+
+
 def build_dashboard(ctx):
     svc_re = ctx["service_regex"]
     kong_re = kong_service_regex(ctx["key"])
@@ -1091,7 +1168,7 @@ def build_dashboard(ctx):
     y += 8
 
     # --- Row: this context's own HTTP RED (otelchi) ------------------------------
-    panels.append(row(y, "Service HTTP RED (OLTP + projector + reports + MCP)"))
+    panels.append(row(y, "Service HTTP RED (every component)"))
     y += 1
     panels.append(
         panel(
@@ -1171,6 +1248,10 @@ def build_dashboard(ctx):
             )
         )
         y += 8
+
+    # --- Row: dependencies (DB pool, outbound HTTP) ------------------------------
+    deps, y = dependency_panels(ctx, y)
+    panels.extend(deps)
 
     # --- Row: Go runtime (this context's processes only) ------------------------
     panels.append(row(y, "Go runtime (this context's processes)"))
@@ -1514,7 +1595,7 @@ def build_logs_overview():
     non_context_apps = "|".join([
         "alloy", "argocd-.*", "grafana", "istiod", "kafka", "kiali", "kong",
         "loki", "opentelemetry-collector", "postgresql", "prometheus",
-        "warehouse-console", "warehouse-ops-agent", "web-gateway",
+        "warehouse-console", "web-gateway",
     ])
     # Loki requires at least one POSITIVE (non-negated) matcher in a stream
     # selector -- a selector built purely from `!~` exclusions (app!~"...",
