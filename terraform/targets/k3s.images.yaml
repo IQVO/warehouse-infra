@@ -1,138 +1,138 @@
 # Written by scripts/k3s-pin-images.sh from a publish-images run (ADR 0011).
 # image: tag of ghcr.io/iqvo/warehouse-infra/<app>; frontend: tag of <app>-frontend.
-run: 50586374478
+run: 51986295614
 images:
   amr-fleet-control:
-    image: 7459780-arm64
+    image: 70232d1-arm64
   asrs-control:
-    image: 1ed1375-arm64
+    image: d4b7fb7-arm64
   b2b-storefront-bff:
-    image: ccc9ed6-arm64
+    image: 0ce8a17-arm64
   b2b-storefront-web:
-    image: bd490e2-arm64
+    image: cec074e-arm64
   checkout:
-    image: 53cd51a-arm64
+    image: 5f7727a-arm64
   customer-ordering:
-    frontend: 1426ff6-4de8513-arm64
-    image: 1426ff6-arm64
+    frontend: 3c01bda-e8a9731-arm64
+    image: 3c01bda-arm64
   customer-payments:
-    image: f1d9398-arm64
+    image: a2ca296-arm64
   customer-returns:
-    image: 1141dcb-arm64
+    image: f986cc7-arm64
   delivery-promise:
-    frontend: 422fced-4de8513-arm64
-    image: 422fced-arm64
+    frontend: 9fc2b67-e8a9731-arm64
+    image: 9fc2b67-arm64
   dock-scheduling:
-    image: a1a029c-arm64
+    image: 026afee-arm64
   ecosystem:
-    frontend: ba22125-06a7571-arm64
+    frontend: 88135c2-e8a9731-arm64
   equipment-emulator:
-    image: b58201e-arm64
+    image: 1cd5559-arm64
   exception-management:
-    frontend: 08a29bb-4de8513-arm64
-    image: 08a29bb-arm64
+    frontend: 89babf8-e8a9731-arm64
+    image: 89babf8-arm64
   facility-layout:
-    frontend: 273283a-4de8513-arm64
-    image: 273283a-arm64
+    frontend: 52a5dcb-e8a9731-arm64
+    image: 52a5dcb-arm64
   fulfillment-execution:
-    frontend: 9019d1d-4de8513-arm64
-    image: 9019d1d-arm64
+    frontend: f63420b-e8a9731-arm64
+    image: f63420b-arm64
   inbound-receiving:
-    frontend: a7c0e39-4de8513-arm64
-    image: a7c0e39-arm64
+    frontend: 971fc76-e8a9731-arm64
+    image: 971fc76-arm64
   inventory-storage:
-    frontend: 89deb13-4de8513-arm64
-    image: 89deb13-arm64
+    frontend: ab333e8-e8a9731-arm64
+    image: ab333e8-arm64
   iqvo-assets-control:
-    frontend: 38d12fb-6e506c9-arm64
-    image: 38d12fb-arm64
+    frontend: 089c60a-e8a9731-arm64
+    image: 089c60a-arm64
   labor-performance:
-    frontend: 87879d7-4de8513-arm64
-    image: 87879d7-arm64
+    frontend: f56ca1b-e8a9731-arm64
+    image: f56ca1b-arm64
   last-mile-delivery:
-    frontend: 85b2094-dac76f8-arm64
-    image: 85b2094-arm64
+    frontend: d0b180c-e8a9731-arm64
+    image: d0b180c-arm64
   linehaul-transportation:
-    frontend: e316af4-dac76f8-arm64
-    image: e316af4-arm64
+    frontend: 21cf8d9-e8a9731-arm64
+    image: 21cf8d9-arm64
   material-flow-control:
-    image: bc26b63-arm64
+    image: bf4fb55-arm64
   network-fulfillment:
-    frontend: f4acb13-4de8513-arm64
-    image: f4acb13-arm64
+    frontend: 435cbd4-e8a9731-arm64
+    image: 435cbd4-arm64
   network-inventory-planning:
-    frontend: f73bb28-4de8513-arm64
-    image: f73bb28-arm64
+    frontend: 14c55bf-e8a9731-arm64
+    image: 14c55bf-arm64
   node-performance:
-    frontend: 8b3fb28-4de8513-arm64
-    image: 8b3fb28-arm64
+    frontend: ee848d8-e8a9731-arm64
+    image: ee848d8-arm64
   node-topology:
-    frontend: f9cf37a-4de8513-arm64
-    image: f9cf37a-arm64
+    frontend: 0edf4c5-e8a9731-arm64
+    image: 0edf4c5-arm64
   offer-availability:
-    frontend: 4fb4648-4de8513-arm64
-    image: 4fb4648-arm64
+    frontend: 22d895c-e8a9731-arm64
+    image: 22d895c-arm64
   order-management:
-    frontend: 02c4078-4de8513-arm64
-    image: 02c4078-arm64
+    frontend: c1c443c-e8a9731-arm64
+    image: c1c443c-arm64
   order-sourcing:
-    frontend: 66b48f7-6e506c9-arm64
-    image: 66b48f7-arm64
+    frontend: 2f5fdb6-e8a9731-arm64
+    image: 2f5fdb6-arm64
   outbound-shipping:
-    image: 857edfd-arm64
+    image: d991bfd-arm64
   payment-provider-simulator:
-    image: f07ce2b-arm64
+    image: 87eebfb-arm64
   pick-face-replenishment:
-    frontend: 1c14320-4de8513-arm64
-    image: 1c14320-arm64
+    frontend: c1750b8-e8a9731-arm64
+    image: c1750b8-arm64
   pricing:
-    image: ccd232f-arm64
+    image: cdb98e1-arm64
   process-path-management:
-    frontend: c0e37ed-4de8513-arm64
-    image: c0e37ed-arm64
+    frontend: f651050-e8a9731-arm64
+    image: f651050-arm64
   product-content:
-    image: 5aa0e73-arm64
+    image: 205d4e2-arm64
   product-discovery:
-    image: e9ec34a-arm64
+    image: 9ff1079-arm64
   product-master:
-    frontend: 64a6bd4-4de8513-arm64
-    image: 64a6bd4-arm64
+    frontend: 795f945-e8a9731-arm64
+    image: 795f945-arm64
   returns-processing:
-    frontend: e899bdc-4de8513-arm64
-    image: e899bdc-arm64
+    frontend: 8a8d714-e8a9731-arm64
+    image: 8a8d714-arm64
   seller-inbound:
-    frontend: ad1872b-dac76f8-arm64
-    image: ad1872b-arm64
+    frontend: 4e5fa97-e8a9731-arm64
+    image: 4e5fa97-arm64
   shipping-and-tracking:
-    frontend: 4fa285a-dac76f8-arm64
-    image: 4fa285a-arm64
+    frontend: c74ac53-e8a9731-arm64
+    image: c74ac53-arm64
   shopping-cart:
-    image: 51976ab-arm64
+    image: f93ebf8-arm64
   slotting-optimization:
-    frontend: 748599c-4de8513-arm64
-    image: 748599c-arm64
+    frontend: 5af6b2c-e8a9731-arm64
+    image: 5af6b2c-arm64
   storefront-bff:
-    image: 62bf82e-arm64
+    image: 0cb9f5b-arm64
   storefront-web:
-    image: 7463307-arm64
+    image: 3090459-arm64
   task-interleaving:
-    frontend: 6dfcaa1-4de8513-arm64
-    image: 6dfcaa1-arm64
+    frontend: 171a1ef-e8a9731-arm64
+    image: 171a1ef-arm64
   vendor-connectivity:
-    frontend: f07283d-6e506c9-arm64
-    image: f07283d-arm64
+    frontend: 0d21c1a-e8a9731-arm64
+    image: 0d21c1a-arm64
   warehouse-console:
-    frontend: d837638-6e506c9-arm64
+    frontend: 7140d18-e8a9731-arm64
   warehouse-ops-agent:
-    image: d55f44d-arm64
+    image: ee41aa9-arm64
   warehouse-planning:
-    frontend: 239e306-4de8513-arm64
-    image: 239e306-arm64
+    frontend: da6ceca-e8a9731-arm64
+    image: da6ceca-arm64
   wes-work-planning:
-    frontend: 2a24a25-4de8513-arm64
-    image: 2a24a25-arm64
+    frontend: f731903-e8a9731-arm64
+    image: f731903-arm64
   workforce-management:
-    frontend: 17fbd64-56b7c39-arm64
-    image: 17fbd64-arm64
+    frontend: bd1bb24-e8a9731-arm64
+    image: bd1bb24-arm64
   yard-management:
-    image: 44d605e-arm64
+    image: 77a6b2a-arm64
