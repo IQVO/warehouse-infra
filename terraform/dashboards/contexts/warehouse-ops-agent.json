@@ -138,7 +138,7 @@
     },
     {
       "type": "row",
-      "title": "Service HTTP RED (OLTP + projector + reports + MCP)",
+      "title": "Service HTTP RED (every component)",
       "gridPos": {
         "h": 1,
         "w": 24,
@@ -322,12 +322,56 @@
     },
     {
       "type": "row",
-      "title": "Go runtime (this context's processes)",
+      "title": "Dependencies (database pool, outbound calls)",
       "gridPos": {
         "h": 1,
         "w": 24,
         "x": 0,
         "y": 27
+      },
+      "collapsed": false,
+      "panels": []
+    },
+    {
+      "type": "timeseries",
+      "title": "Failed outbound HTTP calls",
+      "description": "http.client.request.duration points per second that ended in 4xx, 5xx or no response at all, by process and upstream.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 24,
+        "x": 0,
+        "y": 28
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "reqps"
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "sum by (service_name, server_address, http_response_status_code) (rate(http_client_request_duration_seconds_count{service_name=~\"warehouse-ops-agent.*\", http_response_status_code!~\"[123]..\"}[5m]))",
+          "legendFormat": "{{service_name}} -> {{server_address}} {{http_response_status_code}}"
+        }
+      ]
+    },
+    {
+      "type": "row",
+      "title": "Go runtime (this context's processes)",
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 36
       },
       "collapsed": false,
       "panels": []
@@ -344,7 +388,7 @@
         "h": 8,
         "w": 12,
         "x": 0,
-        "y": 28
+        "y": 37
       },
       "fieldConfig": {
         "defaults": {
@@ -376,7 +420,7 @@
         "h": 8,
         "w": 12,
         "x": 12,
-        "y": 28
+        "y": 37
       },
       "fieldConfig": {
         "defaults": {
@@ -403,7 +447,7 @@
         "h": 1,
         "w": 24,
         "x": 0,
-        "y": 36
+        "y": 45
       },
       "collapsed": false,
       "panels": []
@@ -420,7 +464,7 @@
         "h": 9,
         "w": 16,
         "x": 0,
-        "y": 37
+        "y": 46
       },
       "targets": [
         {
@@ -456,7 +500,7 @@
         "h": 9,
         "w": 8,
         "x": 16,
-        "y": 37
+        "y": 46
       },
       "targets": [
         {
@@ -488,7 +532,7 @@
         "h": 6,
         "w": 8,
         "x": 16,
-        "y": 46
+        "y": 55
       },
       "targets": [
         {

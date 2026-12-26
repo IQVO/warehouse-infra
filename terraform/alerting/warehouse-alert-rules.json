@@ -450,7 +450,7 @@
         },
         {
           "alert": "WarehouseOutboxLagHigh",
-          "expr": "max by (service_name) (order_outbox_lag_seconds{service_name=~\"order-management.*\"}) > 60",
+          "expr": "max by (service_name) (order_outbox_lag_seconds{service_name=~\"order-(management|projector|reports).*\"}) > 60",
           "for": "5m",
           "labels": {
             "context": "order-management",
@@ -1210,7 +1210,7 @@
         },
         {
           "alert": "WarehouseOutboxLagHigh",
-          "expr": "max by (service_name) (process_path_management_outbox_lag_seconds{service_name=~\"process-path-management.*\"}) > 60",
+          "expr": "max by (service_name) (process_path_management_outbox_lag_seconds{service_name=~\"(process-path-management|pathmgmt).*\"}) > 60",
           "for": "5m",
           "labels": {
             "context": "process-path-management",
