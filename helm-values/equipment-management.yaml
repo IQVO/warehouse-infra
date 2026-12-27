@@ -1,0 +1,39 @@
+# equipment-management -- the shop-floor equipment bounded context (units, operator sessions, pre-use checklists, defect
+# reports; a domain-driven design study). One api Deployment (one replica: the transactional-outbox relay is written for
+# one pod) serving REST on :8080 and running, in the same process, the outbox relay, the purge loop and the session sweep.
+#   - produces warehouse.equipment-management.events through the outbox (EquipmentSignedOn, EquipmentSignedOff,
+#     EquipmentAvailabilityChanged); consumes nothing.
+#   - fulfillment-execution reads that topic into its equipment copy (consumer group fulfillment-execution-equipment).
+# TOPIC PREREQUISITE (the chart and the service never create it, and a group consumer that starts before its topic exists
+# is never assigned its partitions): create warehouse.equipment-management.events with 8 partitions before the first sync,
+# see the context's docs/operations/runbook.md ("Before the first sync: the topic").
+#
+# Real Postgres and real Kafka only. The brokers, the Kong Gateway parentRefs, the CORS origin and the Kong traces endpoint
+# come from _platform.yaml; the image tag from Terraform; the database role and DSNs from modules/application's provisioning
+# Job (ADR 0005). NO authentication, anywhere. The read-only MCP server (mcp.enabled, a second pod behind the Agent Router)
+# is left off: the cluster has no pod slots for it today. Turning it on is a values merge here, plus an entry in the agent
+# capability graph.
+
+database:
+  existingSecret: equipment-management-db
+  existingSecretKey: DATABASE_URL
+  migrationsExistingSecretKey: MIGRATIONS_DATABASE_URL
+
+gatewayApi:
+  enabled: true
+  hosts:
+    - path: /api/equipment-management
+      pathType: PathPrefix
+  stripPath: true
+
+kongPlugins:
+  cors:
+    enabled: true
+  opentelemetry:
+    enabled: true
+  prometheus:
+    enabled: true
+
+otel:
+  enabled: true
+  endpoint: otel-collector.observability.svc.cluster.local:4317

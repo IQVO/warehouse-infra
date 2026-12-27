@@ -530,6 +530,13 @@ CHARTS: dict[str, dict[str, str]] = {
         "mcp.enabled": "true", "web.enabled": "true",
         "database.url": "postgres://u@example.invalid:5432/db",
     },
+    # equipment-management (shop-floor equipment context): the api plus the optional read-only mcp pod. Real
+    # Postgres and real Kafka only; dummies, no password.
+    "../../equipment-management/charts/equipment-management": {
+        "mcp.enabled": "true",
+        "database.url": "postgres://u@example.invalid:5432/db",
+        "kafka.brokers": "kafka.example.invalid:9092",
+    },
     # equipment-emulator (WCS test infrastructure, not a bounded context):
     # one Deployment+Service, no optional components, no database.
     "../../equipment-emulator/charts/equipment-emulator": {},
