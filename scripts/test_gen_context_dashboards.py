@@ -190,6 +190,7 @@ COMPONENTS = {
     "material-flow-control": AGENTS,
     "iqvo-assets-control": "",
     "equipment-management": "mcp",
+    "partner-onboarding": "",
     "order-management": AGENTS,
     "inventory-storage": AGENTS,
     "wes-work-planning": AGENTS,
@@ -260,6 +261,7 @@ class ComponentCoverageTest(unittest.TestCase):
     def test_new_business_counters_have_panels(self):
         expected = {
             "equipment-management": ["equipment_management_session_signed_on_total", "equipment_management_inspection_recorded_total"],
+            "partner-onboarding": ["partner_onboarding_application_transitions_total"],
             "iqvo-assets-control": ["assets_control_snapshot_imports_total", "assets_control_bundle_pushes_total"],
             "network-fulfillment": [
                 "network_fulfillment_held_orders_released_total",
