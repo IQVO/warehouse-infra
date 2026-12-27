@@ -201,6 +201,22 @@ CONTEXTS = [
         ],
     },
     {
+        "key": "equipment-management",
+        "title": "Floor — Equipment Management",
+        "uid": "warehouse-equipment-management",
+        # Observability standard v2. Business counters: equipment_management.session.signed_on and
+        # equipment_management.inspection.recorded (both by outcome and reason). The outbox gauge is the age of the oldest
+        # unpublished row: the one signal that a sign-off has not left.
+        "service_regex": "equipment-management.*",
+        "loki_app": "equipment-management",
+        "outbox_lag_metric": "equipment_management_outbox_oldest_unpublished_age_seconds",
+        "runbook_url": "https://github.com/IQVO/equipment-management/blob/develop/docs/operations/runbook.md",
+        "business_metrics": [
+            ("equipment_management_session_signed_on_total", "outcome", "Sign-on commands by outcome and, when refused, reason."),
+            ("equipment_management_inspection_recorded_total", "outcome", "Pre-use inspections by outcome and, when refused, reason."),
+        ],
+    },
+    {
         "key": "iqvo-assets-control",
         "title": "Platform — IQVO Assets Control",
         "uid": "warehouse-iqvo-assets-control",
