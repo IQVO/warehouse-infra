@@ -36,6 +36,10 @@ config:
   # committed offsets; a brand-new group would re-read the topic
   # from the start. MANDATORY (the binary exits at boot without it).
   shippingConsumerGroup: "last-mile-delivery-shipping"
+  # fixed, stable group id: a rescheduled pod resumes from its
+  # committed offsets; a brand-new group would re-read the topic
+  # from the start. MANDATORY (the binary exits at boot without it).
+  customerOrderingConsumerGroup: "last-mile-delivery-customer-ordering"
 
 database:
   existingSecret: last-mile-delivery-db

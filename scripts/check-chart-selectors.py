@@ -342,6 +342,7 @@ CHARTS: dict[str, dict[str, str]] = {
         "config.deliveryPromiseConsumerGroup": "customer-ordering-delivery-promise",
         "config.orderSourcingConsumerGroup": "customer-ordering-order-sourcing",
         "config.shippingConsumerGroup": "customer-ordering-shipping",
+        "config.lastMileConsumerGroup": "customer-ordering-last-mile",
     },
     "../../delivery-promise/charts/delivery-promise": {
         "a2a.enabled": "true",
@@ -358,6 +359,7 @@ CHARTS: dict[str, dict[str, str]] = {
         "config.linehaulConsumerGroup": "last-mile-delivery-linehaul",
         "config.nodeTopologyConsumerGroup": "last-mile-delivery-node-topology",
         "config.shippingConsumerGroup": "last-mile-delivery-shipping",
+        "config.customerOrderingConsumerGroup": "last-mile-delivery-customer-ordering",
     },
     "../../linehaul-transportation/charts/linehaul-transportation": {
         "a2a.enabled": "true",
