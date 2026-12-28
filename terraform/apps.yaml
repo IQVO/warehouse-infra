@@ -273,6 +273,15 @@ applications:
     repo_owner: IQVO
     database: true
 
+  # partner-onboarding: retail-network partner tier (a seller or vendor applies, a partner manager reviews and
+  # decides). Single api Deployment: OLTP REST :8080 plus, in the same process, the transactional-outbox relay and
+  # the idempotency-key purge. It publishes retailnetwork.partner-onboarding.events and consumes nothing;
+  # seller-inbound and vendor-connectivity consume the approval. No MCP, A2A, console remote or analytics read side.
+  partner-onboarding:
+    kind: service
+    repo_owner: IQVO
+    database: true
+
   # offer-availability: retail-network reference service (single api Deployment:
   # OLTP REST :8080 + transactional-outbox relay + local-copy consumers,
   # plus a read-only MCP server (cmd/mcp); still no analytics read side).

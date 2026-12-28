@@ -217,6 +217,24 @@ CONTEXTS = [
         ],
     },
     {
+        "key": "partner-onboarding",
+        "title": "Partner Onboarding",
+        "uid": "warehouse-partner-onboarding",
+        # Retail-network service on the fleet observability standard: Go-runtime and otelchi RED metrics plus the
+        # business counter partner_onboarding.application.transitions (label status). The service emits no
+        # outbox-lag gauge. It has no Pages site, so the runbook is the repo file.
+        "service_regex": "partner-onboarding.*",
+        "loki_app": "partner-onboarding",
+        "runbook_url": "https://github.com/IQVO/partner-onboarding/blob/develop/docs/operations/runbook.md",
+        "business_metrics": [
+            (
+                "partner_onboarding_application_transitions_total",
+                "status",
+                "Partner applications that reached a state (status: SUBMITTED, UNDER_REVIEW, APPROVED, REJECTED or WITHDRAWN). Many SUBMITTED with few APPROVED or REJECTED means reviews are queuing, so sellers and vendors wait to be onboarded.",
+            ),
+        ],
+    },
+    {
         "key": "iqvo-assets-control",
         "title": "Platform — IQVO Assets Control",
         "uid": "warehouse-iqvo-assets-control",
