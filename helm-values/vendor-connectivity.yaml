@@ -46,6 +46,9 @@ config:
   # The return outcomes of the customer-returns topic (ADR 0014): the
   # authorization's graded outcome, consumed as the vendor-facing fact.
   customerReturnsConsumerGroup: "vendor-connectivity-customer-returns"
+  # PartnerApplicationApproved with the VENDOR lane onboards the vendor (retailnetwork.partner-onboarding.events).
+  # Equal to the chart default.
+  applicationConsumerGroup: "vendor-connectivity-application"
   # synchronous REST call into the sibling; MANDATORY.
   nodeTopologyUrl: "http://node-topology.warehouse-systems.svc.cluster.local:80"
   # synchronous REST call into the sibling; MANDATORY.

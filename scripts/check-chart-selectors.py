@@ -537,6 +537,12 @@ CHARTS: dict[str, dict[str, str]] = {
         "database.url": "postgres://u@example.invalid:5432/db",
         "kafka.brokers": "kafka.example.invalid:9092",
     },
+    # partner-onboarding (retail-network partner tier): the api only. Real Postgres and real Kafka only; dummies,
+    # no password.
+    "../../partner-onboarding/charts/partner-onboarding": {
+        "database.url": "postgres://u@example.invalid:5432/db",
+        "kafka.brokers": "kafka.example.invalid:9092",
+    },
     # equipment-emulator (WCS test infrastructure, not a bounded context):
     # one Deployment+Service, no optional components, no database.
     "../../equipment-emulator/charts/equipment-emulator": {},
