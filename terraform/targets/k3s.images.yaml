@@ -28,6 +28,8 @@ images:
     frontend: 88135c2-e8a9731-arm64
   equipment-emulator:
     image: 1cd5559-arm64
+  equipment-management:
+    image: cbb702c-arm64
   exception-management:
     frontend: 89babf8-e8a9731-arm64
     image: 89babf8-arm64
