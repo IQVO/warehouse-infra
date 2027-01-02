@@ -42,6 +42,9 @@ config:
   # Read by the chart only once seller-inbound renders it: a chart that does
   # not know the key ignores it, so this line is safe to merge first.
   sourcingConsumerGroup: "seller-inbound-order-sourcing"
+  # Same rule. Consumes retailnetwork.partner-onboarding.events (PartnerApplicationApproved with the SELLER lane
+  # onboards the seller, seller-inbound ADR 0028). Equal to the chart default.
+  applicationConsumerGroup: "seller-inbound-application"
   # The network's GS1 company prefix the SSCCs it issues are built from
   # (6 to 11 digits; MANDATORY, validated at boot). LOCAL-CLUSTER-ONLY
   # FICTIONAL value: 9-digit, not a real GS1 company prefix, so it must never

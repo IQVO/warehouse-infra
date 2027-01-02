@@ -258,6 +258,16 @@ jobs:
           path: iqvo-assets-control
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
+          repository: IQVO/equipment-management
+          ref: develop
+          path: equipment-management
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          repository: IQVO/partner-onboarding
+          ref: develop
+          path: partner-onboarding
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
           repository: IQVO/delivery-promise
           ref: develop
           path: delivery-promise
@@ -618,6 +628,16 @@ jobs:
           path: iqvo-assets-control
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
+          repository: IQVO/equipment-management
+          ref: develop
+          path: equipment-management
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          repository: IQVO/partner-onboarding
+          ref: develop
+          path: partner-onboarding
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
           repository: IQVO/delivery-promise
           ref: develop
           path: delivery-promise
@@ -898,6 +918,16 @@ jobs:
           repository: IQVO/iqvo-assets-control
           ref: develop
           path: iqvo-assets-control
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          repository: IQVO/equipment-management
+          ref: develop
+          path: equipment-management
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          repository: IQVO/partner-onboarding
+          ref: develop
+          path: partner-onboarding
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           repository: IQVO/delivery-promise

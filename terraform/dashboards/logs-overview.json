@@ -52,7 +52,7 @@
             "type": "loki",
             "uid": "loki"
           },
-          "expr": "{app=~\".+\", app!~\"alloy|argocd-.*|grafana|istiod|kafka|kiali|kong|loki|opentelemetry-collector|postgresql|prometheus|warehouse-console|warehouse-ops-agent|web-gateway\", container!~\"istio-proxy|istio-init\", level=~\"ERROR|WARN\"}",
+          "expr": "{app=~\".+\", app!~\"alloy|argocd-.*|grafana|istiod|kafka|kiali|kong|loki|opentelemetry-collector|postgresql|prometheus|warehouse-console|web-gateway\", container!~\"istio-proxy|istio-init\", level=~\"ERROR|WARN\"}",
           "legendFormat": "{{app}} / {{pod}}"
         }
       ],
@@ -100,7 +100,7 @@
             "type": "loki",
             "uid": "loki"
           },
-          "expr": "sum by (app) (count_over_time({app=~\".+\", app!~\"alloy|argocd-.*|grafana|istiod|kafka|kiali|kong|loki|opentelemetry-collector|postgresql|prometheus|warehouse-console|warehouse-ops-agent|web-gateway\", container!~\"istio-proxy|istio-init\"}[$__interval]))",
+          "expr": "sum by (app) (count_over_time({app=~\".+\", app!~\"alloy|argocd-.*|grafana|istiod|kafka|kiali|kong|loki|opentelemetry-collector|postgresql|prometheus|warehouse-console|web-gateway\", container!~\"istio-proxy|istio-init\"}[$__interval]))",
           "legendFormat": "{{app}}"
         }
       ],
@@ -132,7 +132,7 @@
             "type": "loki",
             "uid": "loki"
           },
-          "expr": "sum by (app) (count_over_time({app=~\".+\", app!~\"alloy|argocd-.*|grafana|istiod|kafka|kiali|kong|loki|opentelemetry-collector|postgresql|prometheus|warehouse-console|warehouse-ops-agent|web-gateway\", container!~\"istio-proxy|istio-init\", level=~\"ERROR|WARN\"}[$__interval]))",
+          "expr": "sum by (app) (count_over_time({app=~\".+\", app!~\"alloy|argocd-.*|grafana|istiod|kafka|kiali|kong|loki|opentelemetry-collector|postgresql|prometheus|warehouse-console|web-gateway\", container!~\"istio-proxy|istio-init\", level=~\"ERROR|WARN\"}[$__interval]))",
           "legendFormat": "{{app}}"
         }
       ],

@@ -148,6 +148,15 @@ applications:
     build_image: false
     site: true
 
+  # equipment-management: the shop-floor equipment context (units, operator sessions, pre-use checklists). One api
+  # Deployment: REST :8080 plus, in the same process, the transactional-outbox relay, the purge loop and the session
+  # sweep; it publishes warehouse.equipment-management.events and consumes nothing. The read-only MCP server (cmd/mcp)
+  # is a chart component left off here until the cluster has pod slots for it.
+  equipment-management:
+    kind: service
+    repo_owner: IQVO
+    database: true
+
   # exception-management: the chart's analytics projector/reports
   # (exceptions-projector, exceptions-reports) read only
   # ANALYTICS_DATABASE_URL (no reader DSN), hence the one-key secret_keys. Its
@@ -260,6 +269,15 @@ applications:
   # plus a read-only MCP server (cmd/mcp) and a read-only A2A agent
   # (cmd/a2a); no analytics read side, no console remote (RN-0012).
   customer-returns:
+    kind: service
+    repo_owner: IQVO
+    database: true
+
+  # partner-onboarding: retail-network partner tier (a seller or vendor applies, a partner manager reviews and
+  # decides). Single api Deployment: OLTP REST :8080 plus, in the same process, the transactional-outbox relay and
+  # the idempotency-key purge. It publishes retailnetwork.partner-onboarding.events and consumes nothing;
+  # seller-inbound and vendor-connectivity consume the approval. No MCP, A2A, console remote or analytics read side.
+  partner-onboarding:
     kind: service
     repo_owner: IQVO
     database: true

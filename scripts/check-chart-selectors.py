@@ -342,6 +342,7 @@ CHARTS: dict[str, dict[str, str]] = {
         "config.deliveryPromiseConsumerGroup": "customer-ordering-delivery-promise",
         "config.orderSourcingConsumerGroup": "customer-ordering-order-sourcing",
         "config.shippingConsumerGroup": "customer-ordering-shipping",
+        "config.lastMileConsumerGroup": "customer-ordering-last-mile",
     },
     "../../delivery-promise/charts/delivery-promise": {
         "a2a.enabled": "true",
@@ -358,6 +359,7 @@ CHARTS: dict[str, dict[str, str]] = {
         "config.linehaulConsumerGroup": "last-mile-delivery-linehaul",
         "config.nodeTopologyConsumerGroup": "last-mile-delivery-node-topology",
         "config.shippingConsumerGroup": "last-mile-delivery-shipping",
+        "config.customerOrderingConsumerGroup": "last-mile-delivery-customer-ordering",
     },
     "../../linehaul-transportation/charts/linehaul-transportation": {
         "a2a.enabled": "true",
@@ -527,6 +529,19 @@ CHARTS: dict[str, dict[str, str]] = {
     "../../iqvo-assets-control/charts/iqvo-assets-control": {
         "mcp.enabled": "true", "web.enabled": "true",
         "database.url": "postgres://u@example.invalid:5432/db",
+    },
+    # equipment-management (shop-floor equipment context): the api plus the optional read-only mcp pod. Real
+    # Postgres and real Kafka only; dummies, no password.
+    "../../equipment-management/charts/equipment-management": {
+        "mcp.enabled": "true",
+        "database.url": "postgres://u@example.invalid:5432/db",
+        "kafka.brokers": "kafka.example.invalid:9092",
+    },
+    # partner-onboarding (retail-network partner tier): the api only. Real Postgres and real Kafka only; dummies,
+    # no password.
+    "../../partner-onboarding/charts/partner-onboarding": {
+        "database.url": "postgres://u@example.invalid:5432/db",
+        "kafka.brokers": "kafka.example.invalid:9092",
     },
     # equipment-emulator (WCS test infrastructure, not a bounded context):
     # one Deployment+Service, no optional components, no database.

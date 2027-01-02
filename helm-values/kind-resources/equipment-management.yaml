@@ -1,0 +1,12 @@
+# CPU and memory request overlay for equipment-management (chart defaults: 100m / 128Mi): the api idles at a few
+# millicores. Requests only, limits keep the chart defaults. The memory figure is copied from the sibling contexts, not
+# measured for this service: measure after the first day and adjust.
+resources:
+  requests:
+    cpu: 25m
+    memory: 64Mi
+mcp:
+  resources:
+    requests:
+      cpu: 25m
+      memory: 32Mi

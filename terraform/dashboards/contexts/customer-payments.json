@@ -138,7 +138,7 @@
     },
     {
       "type": "row",
-      "title": "Service HTTP RED (OLTP + projector + reports + MCP)",
+      "title": "Service HTTP RED (every component)",
       "gridPos": {
         "h": 1,
         "w": 24,
@@ -246,12 +246,182 @@
     },
     {
       "type": "row",
-      "title": "Go runtime (this context's processes)",
+      "title": "Customer Payments \u2014 business metrics (Tier 2, ADR-0009)",
       "gridPos": {
         "h": 1,
         "w": 24,
         "x": 0,
         "y": 18
+      },
+      "collapsed": false,
+      "panels": []
+    },
+    {
+      "type": "timeseries",
+      "title": "payments_authorizations_decided_total",
+      "description": "Payment authorization attempts by outcome (authorized, declined or failed), with reason when not authorized.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 24,
+        "x": 0,
+        "y": 19
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "sum by (outcome) (rate(payments_authorizations_decided_total[5m]))",
+          "legendFormat": "{{outcome}}"
+        }
+      ]
+    },
+    {
+      "type": "row",
+      "title": "Dependencies (database pool, outbound calls)",
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 27
+      },
+      "collapsed": false,
+      "panels": []
+    },
+    {
+      "type": "timeseries",
+      "title": "DB pool connections",
+      "description": "pgxpool.acquired_connections against pgxpool.max_connections per process (otelpgx pool stats). Acquired pinned at max means requests queue for a connection.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 8,
+        "x": 0,
+        "y": 28
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "sum by (service_name) (pgxpool_acquired_connections{service_name=~\"customer-payments.*\"})",
+          "legendFormat": "{{service_name}} acquired"
+        },
+        {
+          "refId": "B",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "sum by (service_name) (pgxpool_max_connections{service_name=~\"customer-payments.*\"})",
+          "legendFormat": "{{service_name}} max"
+        }
+      ]
+    },
+    {
+      "type": "timeseries",
+      "title": "DB pool waits and cancelled acquires",
+      "description": "Acquires that had to wait because the pool was empty (pgxpool.empty_acquire), and acquires cancelled by their context before getting a connection (pgxpool.canceled_acquires).",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 8,
+        "x": 8,
+        "y": 28
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "ops"
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "sum by (service_name) (rate(pgxpool_empty_acquire_total{service_name=~\"customer-payments.*\"}[5m]))",
+          "legendFormat": "{{service_name}} waited"
+        },
+        {
+          "refId": "B",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "sum by (service_name) (rate(pgxpool_canceled_acquires_total{service_name=~\"customer-payments.*\"}[5m]))",
+          "legendFormat": "{{service_name}} cancelled"
+        }
+      ]
+    },
+    {
+      "type": "timeseries",
+      "title": "Failed outbound HTTP calls",
+      "description": "http.client.request.duration points per second that ended in 4xx, 5xx or no response at all, by process and upstream.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 8,
+        "x": 16,
+        "y": 28
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "reqps"
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "sum by (service_name, server_address, http_response_status_code) (rate(http_client_request_duration_seconds_count{service_name=~\"customer-payments.*\", http_response_status_code!~\"[123]..\"}[5m]))",
+          "legendFormat": "{{service_name}} -> {{server_address}} {{http_response_status_code}}"
+        }
+      ]
+    },
+    {
+      "type": "row",
+      "title": "Go runtime (this context's processes)",
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 36
       },
       "collapsed": false,
       "panels": []
@@ -268,7 +438,7 @@
         "h": 8,
         "w": 12,
         "x": 0,
-        "y": 19
+        "y": 37
       },
       "fieldConfig": {
         "defaults": {
@@ -300,7 +470,7 @@
         "h": 8,
         "w": 12,
         "x": 12,
-        "y": 19
+        "y": 37
       },
       "fieldConfig": {
         "defaults": {
@@ -327,7 +497,7 @@
         "h": 1,
         "w": 24,
         "x": 0,
-        "y": 27
+        "y": 45
       },
       "collapsed": false,
       "panels": []
@@ -344,7 +514,7 @@
         "h": 9,
         "w": 16,
         "x": 0,
-        "y": 28
+        "y": 46
       },
       "targets": [
         {
@@ -380,7 +550,7 @@
         "h": 9,
         "w": 8,
         "x": 16,
-        "y": 28
+        "y": 46
       },
       "targets": [
         {
@@ -412,7 +582,7 @@
         "h": 6,
         "w": 8,
         "x": 16,
-        "y": 37
+        "y": 55
       },
       "targets": [
         {

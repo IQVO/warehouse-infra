@@ -60,7 +60,9 @@ CHARTS := \
 	../material-flow-control/charts/material-flow-control \
 	../equipment-emulator/charts/equipment-emulator \
 	../customer-returns/charts/customer-returns \
-	../iqvo-assets-control/charts/iqvo-assets-control
+	../iqvo-assets-control/charts/iqvo-assets-control \
+	../equipment-management/charts/equipment-management \
+	../partner-onboarding/charts/partner-onboarding
 
 .PHONY: help tf-fmt-check tf-validate helm-lint shellcheck chart-selector-check observability-check alert-rules-check seed-scripts-test mcp-conformance-test edge-policy-check edge-policy-drift seed-network seed-network-dry-run seed-network-verify seed-network-translation seed-network-translation-check check check-all
 

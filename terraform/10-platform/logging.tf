@@ -221,8 +221,16 @@ locals {
       format = "logfmt"
     }
 
+    // One Alloy per node and no clustering: each discovers only its own node's
+    // pods, or every line is shipped once per node. The chart sets
+    // K8S_NODE_NAME from spec.nodeName.
     discovery.kubernetes "pods" {
       role = "pod"
+
+      selectors {
+        role  = "pod"
+        field = "spec.nodeName=" + sys.env("K8S_NODE_NAME")
+      }
     }
 
     discovery.relabel "pods" {

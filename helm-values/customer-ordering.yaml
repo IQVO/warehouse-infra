@@ -37,6 +37,10 @@ config:
   # committed offsets; a brand-new group would re-read the topic
   # from the start. MANDATORY (the binary exits at boot without it).
   shippingConsumerGroup: "customer-ordering-shipping"
+  # fixed, stable group id: a rescheduled pod resumes from its
+  # committed offsets; a brand-new group would re-read the topic
+  # from the start. MANDATORY (the binary exits at boot without it).
+  lastMileConsumerGroup: "customer-ordering-last-mile"
   # synchronous REST call into the sibling; MANDATORY.
   deliveryPromiseUrl: "http://delivery-promise.warehouse-systems.svc.cluster.local:80"
 
